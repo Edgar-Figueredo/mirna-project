@@ -1,0 +1,121 @@
+"""Snakemake orchestration for the miRNA3D pipeline.
+
+Each rule wraps one numbered script in ``scripts/``. Every script already
+parallelizes internally (via ``multiprocessing``) across all precursors, so
+the Snakemake DAG here is intentionally a linear chain of six stages rather
+than one Snakemake job per precursor — this keeps re-run/staleness tracking
+(``snakemake -n``, ``--reason``) and single-command execution
+(``snakemake --cores all``) without duplicating the parallelism scripts
+already implement.
+
+Usage:
+    snakemake --cores all
+    snakemake --cores all -n              # dry run
+    snakemake --cores all --forceall      # rebuild everything
+    snakemake --cores all results/reports # build up to a specific target
+"""
+
+configfile: "config.yaml"
+
+PATHS = config["paths"]
+STRUCTURES_DIR = PATHS["structures_dir"]
+ROSETTA_DIR = PATHS["rosetta_dir"]
+RESULTS_DIR = PATHS["results_dir"]
+PYTHON = "python3"
+
+
+rule all:
+    input:
+        f"{RESULTS_DIR}/summary.csv",
+        f"{RESULTS_DIR}/summary.xlsx",
+        f"{RESULTS_DIR}/statistics.json",
+
+
+rule prepare_inputs:
+    """Stage 01 — validate the RNAfold TSV and write Rosetta input files."""
+    input:
+        tsv=PATHS["input_tsv"],
+        config="config.yaml",
+    output:
+        manifest=f"{STRUCTURES_DIR}/manifest.json",
+    log:
+        f"{PATHS['logs_dir']}/snakemake_01_prepare_inputs.log",
+    shell:
+        "{PYTHON} scripts/01_prepare_inputs.py --config {input.config} "
+        "--input {input.tsv} --output-dir " + STRUCTURES_DIR + " > {log} 2>&1"
+
+
+rule run_farfar2:
+    """Stage 02 — run Rosetta FARFAR2 (rna_denovo) for every precursor."""
+    input:
+        manifest=f"{STRUCTURES_DIR}/manifest.json",
+        config="config.yaml",
+    output:
+        run_summary=f"{ROSETTA_DIR}/run_summary.json",
+    log:
+        f"{PATHS['logs_dir']}/snakemake_02_run_farfar2.log",
+    threads: config["rosetta"]["threads"] if isinstance(config["rosetta"]["threads"], int) else 1
+    shell:
+        "{PYTHON} scripts/02_run_farfar2.py --config {input.config} "
+        "--manifest {input.manifest} --workers {threads} > {log} 2>&1"
+
+
+rule parse_results:
+    """Stage 03 — parse score.sc, select the best decoy, extract its PDB."""
+    input:
+        run_summary=f"{ROSETTA_DIR}/run_summary.json",
+        config="config.yaml",
+    output:
+        model_selection=f"{RESULTS_DIR}/model_selection.json",
+    log:
+        f"{PATHS['logs_dir']}/snakemake_03_parse_rosetta_results.log",
+    shell:
+        "{PYTHON} scripts/03_parse_rosetta_results.py --config {input.config} > {log} 2>&1"
+
+
+rule generate_pymol:
+    """Stage 04 — generate one PyMOL script per precursor's best model."""
+    input:
+        model_selection=f"{RESULTS_DIR}/model_selection.json",
+        config="config.yaml",
+    output:
+        pymol_index=f"{RESULTS_DIR}/pymol_scripts.json",
+    log:
+        f"{PATHS['logs_dir']}/snakemake_04_generate_pymol.log",
+    shell:
+        "{PYTHON} scripts/04_generate_pymol.py --config {input.config} > {log} 2>&1"
+
+
+rule render_png:
+    """Stage 05 — batch-render publication-quality PNG/TIFF images with PyMOL."""
+    input:
+        pymol_index=f"{RESULTS_DIR}/pymol_scripts.json",
+        config="config.yaml",
+    output:
+        render_summary=f"{RESULTS_DIR}/render_summary.json",
+    log:
+        f"{PATHS['logs_dir']}/snakemake_05_render_png.log",
+    shell:
+        "{PYTHON} scripts/05_render_png.py --config {input.config} > {log} 2>&1"
+
+
+rule generate_report:
+    """Stage 06 — aggregate everything into summary tables, QC stats, and reports."""
+    input:
+        render_summary=f"{RESULTS_DIR}/render_summary.json",
+        config="config.yaml",
+    output:
+        summary_csv=f"{RESULTS_DIR}/summary.csv",
+        summary_xlsx=f"{RESULTS_DIR}/summary.xlsx",
+        statistics=f"{RESULTS_DIR}/statistics.json",
+    log:
+        f"{PATHS['logs_dir']}/snakemake_06_generate_report.log",
+    shell:
+        "{PYTHON} scripts/06_generate_report.py --config {input.config} > {log} 2>&1"
+
+
+rule clean:
+    """Remove all generated pipeline outputs (inputs and config are untouched)."""
+    shell:
+        "rm -rf {STRUCTURES_DIR} {ROSETTA_DIR} {PATHS[pdb_dir]} {PATHS[png_dir]} "
+        "{RESULTS_DIR} {PATHS[logs_dir]}"

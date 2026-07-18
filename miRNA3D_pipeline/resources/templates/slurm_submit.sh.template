@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#SBATCH --job-name=farfar2_${slug}
+#SBATCH --cpus-per-task=${threads}
+#SBATCH --time=${time_limit}
+#SBATCH --output=${log_file}
+#SBATCH --mem-per-cpu=4G
+
+set -euo pipefail
+
+${command}
