@@ -1,0 +1,66 @@
+# =============================================================================
+# miRNA3D_pipeline — master configuration
+# =============================================================================
+# Every path is relative to the repository root unless absolute.
+# Edit this file to change inputs/outputs, resource limits, Rosetta
+# parameters, or rendering/color options without touching any script.
+# =============================================================================
+
+paths:
+  input_tsv: data/processed/rnafold/mirna_rnafold.tsv
+  raw_dir: data/raw
+  processed_dir: data/processed
+  structures_dir: data/processed/structures
+  rosetta_dir: data/rosetta
+  pdb_dir: data/pdb
+  png_dir: data/png
+  logs_dir: data/logs
+  results_dir: results
+  # Directory containing Rosetta binaries (rna_denovo.*, extract_pdbs.*, ...).
+  # Leave null to search $PATH / $ROSETTA3_BIN.
+  rosetta_bin_dir: null
+  pymol_executable: pymol
+
+rosetta:
+  # Number of FARFAR2 decoys (independent Monte Carlo trajectories) per precursor.
+  # 5000-10000 is typical for production runs; use a small number for smoke tests.
+  n_decoys: 500
+  # Monte Carlo cycles per decoy.
+  cycles: 20000
+  # "auto" detects available CPU cores; or set an explicit integer.
+  threads: auto
+  max_retries: 2
+  timeout_seconds: 21600
+  # "local" runs jobs via multiprocessing on this machine; "cluster" emits
+  # submission scripts using cluster_submit_template instead of running directly.
+  execution_mode: local
+  cluster_submit_template: resources/templates/slurm_submit.sh.template
+  extra_flags:
+    - "-minimize_rna true"
+    - "-relax_rna false"
+
+render:
+  dpi: 300
+  width_px: 1600
+  height_px: 1200
+  background: white
+  export_formats: [png, tiff]
+  ray_trace: true
+
+colors:
+  base_a: forest
+  base_u: firebrick
+  base_g: skyblue
+  base_c: yellow
+  five_prime_arm: orange
+  three_prime_arm: purple
+  terminal_loop: grey60
+  stem: teal
+  seed_region: magenta
+
+# Canonical miRNA seed region, 1-indexed, inclusive, counted from the 5' end.
+seed_region:
+  start: 2
+  end: 8
+
+random_seed: 42

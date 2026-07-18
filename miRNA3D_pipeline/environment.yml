@@ -1,0 +1,29 @@
+name: mirna3d
+channels:
+  - conda-forge
+  - bioconda
+  - schrodinger
+dependencies:
+  - python=3.12
+  - pip
+  - snakemake-minimal>=8.0
+  - biopython>=1.83
+  - pandas>=2.2
+  - numpy>=1.26
+  - pyyaml>=6.0
+  - matplotlib>=3.8
+  - rich>=13.7
+  - tqdm>=4.66
+  - openpyxl>=3.1
+  - pillow>=10.2
+  - pymol-open-source>=3.0
+  - black>=24.0
+  - ruff>=0.4
+  - pytest>=8.0
+  - pytest-cov>=5.0
+# -----------------------------------------------------------------------------
+# Rosetta FARFAR2 is NOT distributed via conda and must be installed
+# separately (academic/commercial license required). See README.md ->
+# "Rosetta installation" for the exact steps and how to point config.yaml's
+# paths.rosetta_bin_dir (or the $ROSETTA3_BIN environment variable) at it.
+# -----------------------------------------------------------------------------

@@ -1,0 +1,38 @@
+# --- Python --------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Snakemake -------------------------------------------------------------
+.snakemake/
+
+# --- Pipeline generated outputs (reproducible from config.yaml + inputs) ----
+# Directories are kept (via .gitkeep) so the repository layout is intact
+# immediately after cloning; their generated contents are not versioned.
+data/processed/structures/*
+!data/processed/structures/.gitkeep
+data/rosetta/*
+!data/rosetta/.gitkeep
+data/pdb/*
+!data/pdb/.gitkeep
+data/png/*
+!data/png/.gitkeep
+data/logs/*
+!data/logs/.gitkeep
+results/*
+!results/.gitkeep
+
+# --- OS / editor -------------------------------------------------------
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# --- Environments --------------------------------------------------------
+.venv/
+venv/
+env/
