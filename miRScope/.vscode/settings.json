@@ -1,0 +1,10 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^\\. \\.venv/bin/activate && python -m streamlit run app\\.py --server\\.headless true --server\\.port 8501$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        ".": true,
+        "./.venv/bin/python": true
+    }
+}

@@ -1,0 +1,21 @@
+# miRScope Phase 1 MVP — Python 3.13 compatible dependencies
+# Older pandas pins fail on modern Python 3.13 build environments.
+
+# Core data handling
+numpy==2.5.2
+pandas==3.0.5
+
+# Web framework
+streamlit==1.62.0
+
+# Interactive plotting
+plotly==7.0.0
+
+# Development & testing
+pytest==9.1.1
+
+# Optional tooling
+# streamlit-option-menu==0.3.2
+# pytest-cov==4.1.0
+# black==23.9.1
+# ruff==0.10.0
