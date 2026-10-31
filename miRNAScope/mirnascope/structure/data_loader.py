@@ -9,11 +9,15 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+# Repo-level processed data, resolved from this file rather than the working
+# directory: miRNAScope/mirnascope/structure/ -> <repo>/data/processed
+DEFAULT_DATA_ROOT = Path(__file__).resolve().parents[3] / "data" / "processed"
+
 
 class miRNADataCache:
     """Loads and caches miRNA structure and metadata from TSVs."""
 
-    def __init__(self, data_root: Path | str = "../data/processed"):
+    def __init__(self, data_root: Path | str = DEFAULT_DATA_ROOT):
         self.data_root = Path(data_root)
         self._rnafold_df: Optional[pd.DataFrame] = None
         self._master_table_df: Optional[pd.DataFrame] = None

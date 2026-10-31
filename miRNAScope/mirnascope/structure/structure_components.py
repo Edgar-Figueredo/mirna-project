@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import streamlit as st
-from data_loader import miRNADataCache
-from structure_calculator import StructureCalculator
-from structure_renderer import StructureRenderer
+from mirnascope.structure.data_loader import miRNADataCache
+from mirnascope.structure.structure_calculator import StructureCalculator
+from mirnascope.structure.structure_renderer import StructureRenderer
 from pathlib import Path
 
 
@@ -78,7 +78,7 @@ def render_structure_view(
 
 def render_structure_search() -> None:
     """Render a search/selection widget for choosing a miRNA."""
-    data_cache = miRNADataCache(Path("../data/processed"))
+    data_cache = miRNADataCache()
 
     col1, col2 = st.columns([2, 1])
     with col1:
