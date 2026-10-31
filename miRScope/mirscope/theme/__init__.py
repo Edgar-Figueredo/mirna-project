@@ -1,4 +1,4 @@
-"""miRNAScope design tokens and theme loader.
+"""miRScope design tokens and theme loader.
 
 Single source of truth for the app's visual style. Two CSS files sit next to
 this one:
@@ -14,7 +14,7 @@ are free to start consuming `var(--...)` incrementally; nothing is forced.
 
 Usage (call once, before any other component renders):
 
-    from mirnascope.theme import inject_theme
+    from mirscope.theme import inject_theme
     inject_theme()
 
 See docs/design-tokens.md for what each token group is for and where it

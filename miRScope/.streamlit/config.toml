@@ -1,6 +1,6 @@
-# miRNAScope — native Streamlit theme.
+# miRScope — native Streamlit theme.
 #
-# This mirrors the primitive values in mirnascope/theme/tokens.css so that
+# This mirrors the primitive values in mirscope/theme/tokens.css so that
 # Streamlit's OWN built-in widgets (st.button, st.selectbox, st.metric,
 # st.success/warning/error, native chart color cycling...) match the design
 # system too, not just the custom-CSS components in components.py.
@@ -10,7 +10,7 @@
 # update the matching line here — search this repo for the hex value to
 # find both spots. Everything below is LIVE or PROPOSED per the Design
 # System; nothing here is invented (see inline notes for the few
-# placeholders, matching mirnascope/theme/tokens.css exactly).
+# placeholders, matching mirscope/theme/tokens.css exactly).
 #
 # Dark mode: not defined. [theme.dark] is intentionally omitted — the
 # Design System does not specify dark values for the product itself (only

@@ -1,6 +1,6 @@
-# miRNAScope design tokens
+# miRScope design tokens
 
-Practical reference for `mirnascope/theme/tokens.css` and `theme.css`. Full
+Practical reference for `mirscope/theme/tokens.css` and `theme.css`. Full
 rationale and visual specimens live in the Design System doc; this is the
 "which variable do I use" cheat sheet for writing code.
 
@@ -9,10 +9,10 @@ rationale and visual specimens live in the Design System doc; this is the
 ```
 Design System (visual reference)
         |
-tokens.css   -- primitives + semantic tokens   (mirnascope/theme/)
+tokens.css   -- primitives + semantic tokens   (mirscope/theme/)
 theme.css    -- component-level tokens, consumes tokens.css only
         |
-inject_theme()   -- mirnascope/theme/__init__.py, called from
+inject_theme()   -- mirscope/theme/__init__.py, called from
                     components.py's inject_styles()
         |
 components.py's existing CSS  -- unchanged for now; the legacy --bg/--text/

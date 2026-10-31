@@ -1,5 +1,5 @@
 /* ==========================================================================
-   miRNASCOPE — DESIGN TOKENS (single source of truth)
+   miRSCOPE — DESIGN TOKENS (single source of truth)
    ==========================================================================
    Layer 1 of DESIGN SYSTEM -> DESIGN TOKENS -> THEME -> COMPONENTS -> PAGES.
 
@@ -10,7 +10,7 @@
 
    Provenance tag on every token group:
      LIVE          - exact value already rendered in the shipped app today.
-     PROPOSED      - defined in the miRNAScope Design System doc, not yet
+     PROPOSED      - defined in the miRScope Design System doc, not yet
                      wired into any component.
      PLACEHOLDER   - NOT defined anywhere (Design System or code). A
                      reasonable interim value is supplied but needs design
@@ -20,7 +20,7 @@
    Dark mode: NOT defined. The Design System only specifies dark values for
    its own documentation page chrome, never for the product. Do not add a
    [data-theme="dark"] block here until the Design System defines one for
-   miRNAScope itself — the primitive/semantic split below is already
+   miRScope itself — the primitive/semantic split below is already
    structured so that block can be added later without touching components.
    ========================================================================== */
 

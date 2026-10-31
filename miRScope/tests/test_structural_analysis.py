@@ -6,7 +6,7 @@ import unittest
 
 import numpy as np
 
-from mirnascope.services.structural_analysis import (
+from mirscope.services.structural_analysis import (
     annotate_motifs,
     compute_matrix_subtraction,
     plot_accessibility_profile,

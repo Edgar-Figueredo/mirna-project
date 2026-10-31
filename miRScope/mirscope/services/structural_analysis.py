@@ -1,4 +1,4 @@
-"""Numerical and biological annotation utilities for miRNAScope.
+"""Numerical and biological annotation utilities for miRScope.
 
 These functions are independent of a folding engine.  The future ViennaRNA
 adapter should provide pairing-probability matrices and accessibility vectors,

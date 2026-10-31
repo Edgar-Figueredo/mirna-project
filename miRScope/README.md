@@ -1,4 +1,4 @@
-# miRNAScope — web app
+# miRScope — web app
 
 Streamlit dashboard for the miRNA project. This folder holds **only** the web
 application; the research pipeline lives in `../scripts/` and is never
@@ -7,7 +7,7 @@ imported or modified from here.
 ## Run
 
 ```bash
-cd miRNAScope
+cd miRScope
 source .venv-1/bin/activate          # or: ./.venv-1/bin/python -m streamlit ...
 streamlit run app.py                 # http://localhost:8501
 ```
@@ -20,17 +20,12 @@ Tests:
 
 Fresh environment: `python3.13 -m venv .venv && .venv/bin/pip install -r requirements.txt`.
 
-> `../miRScope` is a git-ignored symlink to this folder. `.venv-1` was created
-> when the folder was called `miRScope/`, and its `activate` script and console
-> commands (`streamlit`, `pytest`) still use that absolute path. Keep the
-> symlink until the venv is recreated.
-
 ## Layout
 
 ```
-miRNAScope/
+miRScope/
 ├── app.py                      entry point (st.set_page_config + page layout)
-├── mirnascope/                 application package
+├── mirscope/                   application package
 │   ├── components.py           UI components, CSS injection, Plotly figures
 │   ├── mock_data.py            demo data used by app.py
 │   ├── services/
@@ -50,11 +45,11 @@ miRNAScope/
 ```
 
 Import everything through the package, e.g.
-`from mirnascope.services.structural_analysis import annotate_motifs`.
+`from mirscope.services.structural_analysis import annotate_motifs`.
 
 ## Data
 
-The app does not copy datasets. `mirnascope/structure/data_loader.py`
+The app does not copy datasets. `mirscope/structure/data_loader.py`
 resolves `<repo>/data/processed` from its own location (`DEFAULT_DATA_ROOT`)
 and reads:
 
@@ -71,7 +66,7 @@ No research script is imported by the app.
 
 | Research script (`../scripts/`) | Status in the web app |
 |---|---|
-| `mirscope_structure.py` (canonical WT-vs-variant structural layer, ViennaRNA) | Not used. Natural candidate for a future adapter in `mirnascope/services/`; copy or wrap it then, and record the source commit here. |
+| `mirscope_structure.py` (canonical WT-vs-variant structural layer, ViennaRNA) | Not used. Natural candidate for a future adapter in `mirscope/services/`; copy or wrap it then, and record the source commit here. |
 | `visualize_rnafold.py`, `rna_structure_report.py` | Not used. |
 
 When a script is integrated, add a row above with: original path, copy/adapter

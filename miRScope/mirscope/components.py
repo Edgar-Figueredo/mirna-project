@@ -1,4 +1,4 @@
-"""Reusable visual components for the miRNAScope dashboard."""
+"""Reusable visual components for the miRScope dashboard."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from mirnascope.theme import inject_theme
-from mirnascope.services.structural_analysis import (
+from mirscope.theme import inject_theme
+from mirscope.services.structural_analysis import (
     annotate_motifs,
     plot_accessibility_profile,
     plot_differential_heatmap,
@@ -28,7 +28,7 @@ BORDER = "#dfe7ee"
 
 
 def inject_styles() -> None:
-    # Design tokens + theme (mirnascope/theme/tokens.css, theme.css) must be
+    # Design tokens + theme (mirscope/theme/tokens.css, theme.css) must be
     # injected first so the aliases below can point at them instead of
     # duplicating raw hex values in two places.
     inject_theme()
@@ -39,7 +39,7 @@ def inject_styles() -> None:
             /* Legacy short names kept for backward compatibility with every
                var(--bg)/var(--text)/... call already in this file below —
                each now aliases the canonical token instead of repeating its
-               literal value. See mirnascope/theme/tokens.css. */
+               literal value. See mirscope/theme/tokens.css. */
             --bg: var(--color-background);
             --sidebar: var(--color-text-primary);
             --sidebar-strong: var(--gray-800);
@@ -417,7 +417,7 @@ def render_sidebar() -> None:
             """
             <div class="sidebar-brand">
                 <span class="brand-mark">◌</span>
-                <span>miRNA<span style="color:#1ec7b1;">Scope</span></span>
+                <span>miR<span style="color:#1ec7b1;">Scope</span></span>
             </div>
             """,
             unsafe_allow_html=True,
@@ -481,7 +481,7 @@ def hero() -> None:
         st.markdown(
             """
             <div class="hero-shell">
-                <div class="hero-title">miRNA<span class="accent">Scope</span></div>
+                <div class="hero-title">miR<span class="accent">Scope</span></div>
                 <div class="hero-sub">Explore. Annotate. Interpret.<br>A comprehensive platform for miRNA annotation, structural analysis, expression, targets, and variant interpretation.</div>
                 <button class="hero-cta">Explore miRNAs</button>
             </div>
@@ -692,8 +692,8 @@ def data_export_panel(data: pd.DataFrame) -> None:
     st.info("Exports are generated from the mock table in this first UI milestone. The same controls will work with normalized pipeline output.")
     col1, col2 = st.columns([1, 2])
     with col1:
-        st.download_button("Download variant table (CSV)", data.to_csv(index=False).encode(), "mirnascope_variants_demo.csv", "text/csv", use_container_width=True)
-        st.download_button("Download run metadata (JSON)", b'{"mode":"demo","engine":"RNAfold","version":"0.1.0"}', "mirnascope_run_demo.json", "application/json", use_container_width=True)
+        st.download_button("Download variant table (CSV)", data.to_csv(index=False).encode(), "mirscope_variants_demo.csv", "text/csv", use_container_width=True)
+        st.download_button("Download run metadata (JSON)", b'{"mode":"demo","engine":"RNAfold","version":"0.1.0"}', "mirscope_run_demo.json", "application/json", use_container_width=True)
     with col2:
         st.markdown("#### Integration checkpoint")
         st.code("run_pipeline(fasta_path, snv_path, engine, parameters)\n# → normalized VariantResult records\n# → DataFrame, matrices, dot-bracket, motif annotations", language="python")

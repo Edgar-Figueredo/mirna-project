@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from typing import TypedDict
 
-from mirnascope.services.structural_analysis import compute_matrix_subtraction
+from mirscope.services.structural_analysis import compute_matrix_subtraction
 
 
 class StructuralDemo(TypedDict):

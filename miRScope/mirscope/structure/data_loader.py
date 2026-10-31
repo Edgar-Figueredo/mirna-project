@@ -10,7 +10,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 # Repo-level processed data, resolved from this file rather than the working
-# directory: miRNAScope/mirnascope/structure/ -> <repo>/data/processed
+# directory: miRScope/mirscope/structure/ -> <repo>/data/processed
 DEFAULT_DATA_ROOT = Path(__file__).resolve().parents[3] / "data" / "processed"
 
 

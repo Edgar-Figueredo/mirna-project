@@ -2,7 +2,7 @@
 
 import pytest
 
-from mirnascope.structure.data_loader import DEFAULT_DATA_ROOT, miRNADataCache
+from mirscope.structure.data_loader import DEFAULT_DATA_ROOT, miRNADataCache
 
 pytestmark = pytest.mark.skipif(
     not (DEFAULT_DATA_ROOT / "master_table_arm_level.tsv").exists(),

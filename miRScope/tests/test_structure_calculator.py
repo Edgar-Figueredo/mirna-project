@@ -1,7 +1,7 @@
 """Unit tests for structure_calculator module."""
 
 import pytest
-from mirnascope.structure.structure_calculator import StructureCalculator, StructureCoordinates
+from mirscope.structure.structure_calculator import StructureCalculator, StructureCoordinates
 
 
 def test_fallback_layout_basic():

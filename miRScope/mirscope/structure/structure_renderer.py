@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import plotly.graph_objects as go
-from mirnascope.structure.structure_calculator import StructureCoordinates
+from mirscope.structure.structure_calculator import StructureCoordinates
 from typing import Literal
 
 

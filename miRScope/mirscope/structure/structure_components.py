@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import streamlit as st
-from mirnascope.structure.data_loader import miRNADataCache
-from mirnascope.structure.structure_calculator import StructureCalculator
-from mirnascope.structure.structure_renderer import StructureRenderer
+from mirscope.structure.data_loader import miRNADataCache
+from mirscope.structure.structure_calculator import StructureCalculator
+from mirscope.structure.structure_renderer import StructureRenderer
 from pathlib import Path
 
 

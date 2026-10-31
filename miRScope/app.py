@@ -1,10 +1,10 @@
-"""miRNAScope — dashboard frontend prototype."""
+"""miRScope — dashboard frontend prototype."""
 
 from __future__ import annotations
 
 import streamlit as st
 
-from mirnascope.components import (
+from mirscope.components import (
     inject_styles,
     metric_card,
     render_biogenesis_flow,
@@ -15,11 +15,11 @@ from mirnascope.components import (
     render_variant_table,
     hero,
 )
-from mirnascope.mock_data import structural_demo, variants
+from mirscope.mock_data import structural_demo, variants
 
 
 st.set_page_config(
-    page_title="miRNAscope | Dashboard",
+    page_title="miRScope | Dashboard",
     page_icon="◉",
     layout="wide",
     initial_sidebar_state="expanded",

@@ -23,9 +23,3 @@ __pycache__/
 # SISTEM
 # =========================
 .DS_Store
-
-# =========================
-# WEB APP
-# =========================
-# Local compatibility symlink miRScope -> miRNAScope (keeps .venv-1 paths valid)
-/miRScope
