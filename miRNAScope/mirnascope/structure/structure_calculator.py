@@ -187,12 +187,13 @@ class StructureCalculator:
     @staticmethod
     def _pair_type(a: str, b: str) -> str:
         """Determine base-pair type (Watson-Crick or wobble)."""
-        pair = "".join(sorted([a.upper(), b.upper()]))
-        if pair == "AG":
-            return "GU"
-        elif pair == "AC":
+        # Order-independent; T is read as U (precursor sequences are stored as DNA).
+        pair = "".join(sorted([a.upper().replace("T", "U"), b.upper().replace("T", "U")]))
+        if pair == "CG":
             return "GC"
         elif pair == "AU":
             return "AU"
+        elif pair == "GU":
+            return "GU"
         else:
             return "other"

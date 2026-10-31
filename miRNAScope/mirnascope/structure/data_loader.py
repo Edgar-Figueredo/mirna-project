@@ -73,10 +73,16 @@ class miRNADataCache:
         }
 
     def get_mature_arms_by_precursor(self, precursor_name: str) -> list[dict]:
-        """Find all mature arms (3p/5p) belonging to a precursor."""
+        """Find all mature arms (3p/5p) belonging to a precursor.
+
+        Matches the precursor's gene symbol (e.g. 'MIR21', 'MIRLET7A1') exactly
+        against the master table's `gencode_match` column. A substring match on
+        mirbase_name would also pick up miR-210, miR-211, ... for 'MIR21'.
+        Paralogs whose shared mature miRNA is assigned to another copy
+        (e.g. MIR1-2) return an empty list.
+        """
         df = self.load_master_table()
-        search_term = precursor_name.replace("MIR", "miR-").lower()
-        matches = df[df["mirbase_name"].str.lower().str.contains(search_term, na=False)]
+        matches = df[df["gencode_match"] == precursor_name]
 
         result = []
         for _, row in matches.iterrows():

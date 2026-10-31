@@ -43,6 +43,12 @@ def test_pair_type():
     assert StructureCalculator._pair_type("A", "U") == "AU"
     assert StructureCalculator._pair_type("G", "U") == "GU"
     assert StructureCalculator._pair_type("C", "A") == "other"
+    # Order-independent, and DNA T is treated as U
+    assert StructureCalculator._pair_type("C", "G") == "GC"
+    assert StructureCalculator._pair_type("U", "G") == "GU"
+    assert StructureCalculator._pair_type("A", "T") == "AU"
+    assert StructureCalculator._pair_type("T", "G") == "GU"
+    assert StructureCalculator._pair_type("A", "G") == "other"
 
 
 def test_nodes_have_coordinates():
