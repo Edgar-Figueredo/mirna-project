@@ -64,9 +64,6 @@ def inject_styles() -> None:
             background: var(--sidebar);
             border-right: 1px solid rgba(148,163,184,0.22);
         }
-        [data-testid="stSidebar"] * {
-            color: #e2e8f0 !important;
-        }
         .sidebar-brand {
             display: flex;
             align-items: center;
@@ -411,54 +408,16 @@ def inject_styles() -> None:
     )
 
 
-def render_sidebar() -> None:
-    with st.sidebar:
-        st.markdown(
-            """
-            <div class="sidebar-brand">
-                <span class="brand-mark">◌</span>
-                <span>miR<span style="color:#1ec7b1;">Scope</span></span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        nav = [
-            ("🏠", "Dashboard", True),
-            ("🧬", "Browse miRNAs", False),
-            ("🧾", "Annotation", False),
-            ("🧠", "Structure", False),
-            ("📈", "Expression", False),
-            ("🎯", "Targets", False),
-            ("🧬", "Variants", False),
-            ("📊", "Comparative Analysis", False),
-            ("⬇️", "Downloads", False),
-            ("ℹ️", "About", False),
-            ("📘", "Documentation", False),
-        ]
-        for icon, label, active in nav:
-            cls = "nav-item active" if active else "nav-item"
-            st.markdown(f'<div class="{cls}"><span class="icon">{icon}</span><span>{label}</span></div>', unsafe_allow_html=True)
-        st.markdown("<div style='margin-top:24px'></div>", unsafe_allow_html=True)
-
-
-def render_topbar() -> None:
-    left, right = st.columns([4, 1.6])
-    with left:
-        st.markdown(
-            """
-            <div class="search-wrap">
-                <span style="font-size:1.2rem;margin-right:10px;color:#64748b;">⌕</span>
-                <input value="hsa-miR-21-5p" style="font-weight:600;" />
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with right:
-        cols = st.columns([1, 1])
-        with cols[0]:
-            st.markdown('<div class="titlebar-pill">👤 Profile</div>', unsafe_allow_html=True)
-        with cols[1]:
-            st.markdown('<div class="titlebar-pill">● Online</div>', unsafe_allow_html=True)
+def render_sidebar_brand() -> None:
+    st.sidebar.markdown(
+        """
+        <div class="sidebar-brand">
+            <span class="brand-mark">◌</span>
+            <span>miR<span style="color:#1ec7b1;">Scope</span></span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def metric_card(container, label: str, value: str, delta: str) -> None:
@@ -483,11 +442,12 @@ def hero() -> None:
             <div class="hero-shell">
                 <div class="hero-title">miR<span class="accent">Scope</span></div>
                 <div class="hero-sub">Explore. Annotate. Interpret.<br>A comprehensive platform for miRNA annotation, structural analysis, expression, targets, and variant interpretation.</div>
-                <button class="hero-cta">Explore miRNAs</button>
             </div>
             """,
             unsafe_allow_html=True,
         )
+        if st.button("Explore miRNAs", icon=":material/arrow_forward:", type="primary"):
+            st.switch_page("app_pages/browse.py")
     with right:
         st.markdown(
             """
@@ -532,99 +492,12 @@ def render_biogenesis_flow() -> None:
     st.markdown('</div>', unsafe_allow_html=True)
 
 
-def render_structure_panel(demo_structure: dict) -> None:
-    st.markdown('<div class="card"><h3>Precursor Structure & Variant Viewer</h3>', unsafe_allow_html=True)
-    left, right = st.columns([1.5, 0.9], gap="medium")
-    with left:
-        fig = _make_variant_structure_figure(demo_structure)
-        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
-    with right:
-        st.markdown(
-            """
-            <div style="display:flex;flex-direction:column;gap:12px;">
-                <div style="background:#f8fafc;border:1px solid #dfe7ee;border-radius:14px;padding:14px 16px;">
-                    <div style="font-size:0.7rem;letter-spacing:0.08em;color:#64748b;text-transform:uppercase;font-weight:800;">Variant</div>
-                    <div style="font-weight:800;font-size:1.4rem;letter-spacing:-0.04em;margin-top:4px;">A &rarr; G</div>
-                    <div style="color:#64748b;font-size:0.8rem;margin-top:2px;">chr17:59841234</div>
-                </div>
-                <div style="background:#f8fafc;border:1px solid #dfe7ee;border-radius:14px;padding:14px 16px;">
-                    <div style="font-size:0.7rem;letter-spacing:0.08em;color:#64748b;text-transform:uppercase;font-weight:800;">ΔΔG</div>
-                    <div style="font-weight:800;font-size:1.8rem;letter-spacing:-0.05em;margin-top:4px;color:#0f172a;">+3.45</div>
-                    <div style="color:#64748b;font-size:0.8rem;margin-top:4px;">kcal/mol</div>
-                </div>
-                <div style="background:#f8fafc;border:1px solid #dfe7ee;border-radius:14px;padding:14px 16px;">
-                    <div style="font-size:0.7rem;letter-spacing:0.08em;color:#64748b;text-transform:uppercase;font-weight:800;">Tier classification</div>
-                    <div style="margin-top:8px;"><span class="tier-badge tier-2">Tier 2</span></div>
-                    <div style="margin-top:8px;color:#64748b;font-size:0.8rem;">Disrupts structural stability</div>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    st.markdown('</div>', unsafe_allow_html=True)
-
-
-def render_expression_and_targets() -> None:
-    left, mid, right = st.columns([1.2, 1.1, 1.2], gap="medium")
-    with left:
-        st.markdown('<div class="card"><h3>Expression Across Tissues</h3>', unsafe_allow_html=True)
-        heatmap = _make_heatmap()
-        st.plotly_chart(heatmap, use_container_width=True, config={"displayModeBar": False})
-        st.markdown('</div>', unsafe_allow_html=True)
-    with mid:
-        st.markdown('<div class="card"><h3>Expression Overview</h3>', unsafe_allow_html=True)
-        box = _make_boxplot()
-        st.plotly_chart(box, use_container_width=True, config={"displayModeBar": False})
-        st.markdown('</div>', unsafe_allow_html=True)
-    with right:
-        st.markdown('<div class="card"><h3>Predicted Targets</h3>', unsafe_allow_html=True)
-        target_graph = _make_target_graph()
-        st.plotly_chart(target_graph, use_container_width=True, config={"displayModeBar": False})
-        st.markdown('</div>', unsafe_allow_html=True)
-
-
-def render_variant_table(data: pd.DataFrame) -> None:
-    st.markdown('<div class="card table-panel"><h3>Variants in miRNA Locus</h3>', unsafe_allow_html=True)
-    display = data.copy()
-    display["Tier"] = display["Impact"].map({"High": "Tier 3", "Moderate": "Tier 2", "Low": "Tier 1"})
-    display["TierBadge"] = display["Impact"].map({"High": "tier-3", "Moderate": "tier-2", "Low": "tier-1"})
-    table = display[["miRNA", "Genomic position", "SNV", "Region", "ΔΔG (kcal/mol)", "Impact", "Tier"]].copy()
-    table["Impact"] = table["Impact"].map({"High": "High", "Moderate": "Moderate", "Low": "Low"})
-    table = table.rename(columns={"Genomic position": "Chromosome", "SNV": "Ref/Alt", "Region": "Location", "ΔΔG (kcal/mol)": "ΔΔG"})
-    st.dataframe(
-        table.style.apply(_tier_style, axis=1),
-        use_container_width=True,
-        hide_index=True,
-        column_config={
-            "Chromosome": st.column_config.TextColumn(width="small"),
-            "Ref/Alt": st.column_config.TextColumn(width="small"),
-            "Location": st.column_config.TextColumn(width="small"),
-            "ΔΔG": st.column_config.NumberColumn(format="%.2f"),
-        },
-    )
-    st.markdown('</div>', unsafe_allow_html=True)
-
-
-def _tier_style(row):
-    impact = row["Impact"]
-    if impact == "High":
-        color = "#b91c1c"
-        bg = "rgba(239,68,68,0.12)"
-    elif impact == "Moderate":
-        color = "#b45309"
-        bg = "rgba(245,158,11,0.12)"
-    else:
-        color = "#047857"
-        bg = "rgba(16,185,129,0.12)"
-    return [f"background-color: {bg}; color: {color}; font-weight: 700;" for _ in row]
-
-
 def impact_table(data: pd.DataFrame, compact: bool = False) -> None:
     display = data.copy()
     display["ΔΔG (kcal/mol)"] = display["ΔΔG (kcal/mol)"].map(lambda value: f"{value:+.2f}")
     if compact:
         display = display[["miRNA", "SNV", "ΔΔG (kcal/mol)", "Impact", "Motif / site"]]
-    st.dataframe(display, use_container_width=True, hide_index=True)
+    st.dataframe(display, width="stretch", hide_index=True)
 
 
 def energy_plot(data: pd.DataFrame) -> None:
@@ -635,13 +508,13 @@ def energy_plot(data: pd.DataFrame) -> None:
     fig.update_traces(texttemplate="%{text:+.2f}", textposition="outside")
     _style(fig, 320)
     fig.update_layout(yaxis_title="ΔΔG (kcal/mol)", xaxis_title=None)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 
 def contact_map(diff_matrix: np.ndarray) -> None:
     fig = plot_differential_heatmap(diff_matrix)
     _style(fig, 400)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 
 def unpaired_plot(wt_profile: np.ndarray, mutant_profile: np.ndarray, snv_position: int) -> None:
@@ -649,7 +522,7 @@ def unpaired_plot(wt_profile: np.ndarray, mutant_profile: np.ndarray, snv_positi
     fig.add_vrect(x0=snv_position - 0.5, x1=snv_position + 0.5, fillcolor="#EF4444", opacity=0.14, line_width=0)
     fig.add_vline(x=snv_position, line_color=CORAL, line_dash="dash", line_width=1)
     _style(fig, 400)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 
 def annotation_panel(wt_sequence: str, mutant_sequence: str, snv_position: int) -> None:
@@ -692,8 +565,8 @@ def data_export_panel(data: pd.DataFrame) -> None:
     st.info("Exports are generated from the mock table in this first UI milestone. The same controls will work with normalized pipeline output.")
     col1, col2 = st.columns([1, 2])
     with col1:
-        st.download_button("Download variant table (CSV)", data.to_csv(index=False).encode(), "mirscope_variants_demo.csv", "text/csv", use_container_width=True)
-        st.download_button("Download run metadata (JSON)", b'{"mode":"demo","engine":"RNAfold","version":"0.1.0"}', "mirscope_run_demo.json", "application/json", use_container_width=True)
+        st.download_button("Download variant table (CSV)", data.to_csv(index=False).encode(), "mirscope_variants_demo.csv", "text/csv", width="stretch")
+        st.download_button("Download run metadata (JSON)", b'{"mode":"demo","engine":"RNAfold","version":"0.1.0"}', "mirscope_run_demo.json", "application/json", width="stretch")
     with col2:
         st.markdown("#### Integration checkpoint")
         st.code("run_pipeline(fasta_path, snv_path, engine, parameters)\n# → normalized VariantResult records\n# → DataFrame, matrices, dot-bracket, motif annotations", language="python")
@@ -724,92 +597,3 @@ def _motif_state(annotations: pd.DataFrame, motif: str) -> tuple[str, str]:
     if bool(rows["overlaps_snv"].any()):
         return "Overlaps SNV", "#E39B35"
     return "Detected", "#22C5B8"
-
-
-def _make_variant_structure_figure(demo_structure: dict) -> go.Figure:
-    positions = np.arange(1, 61)
-    x = np.sin(np.linspace(0, 3.2 * np.pi, len(positions))) * 30 + np.linspace(0, 120, len(positions))
-    y = np.cos(np.linspace(0, 2.4 * np.pi, len(positions))) * 18 + 30
-    fig = go.Figure()
-    fig.add_trace(go.Scatter(x=x, y=y, mode="lines", line=dict(color="#1f2937", width=2), hoverinfo="skip"))
-    fig.add_trace(go.Scatter(x=[x[23]], y=[y[23]], mode="markers", marker=dict(size=16, color="#ef4444", line=dict(color="#ffffff", width=2)), name="Variant"))
-    fig.add_trace(go.Scatter(x=[x[30]], y=[y[30]], mode="markers", marker=dict(size=14, color="#14b8a6", line=dict(color="#ffffff", width=2)), name="Reference"))
-    fig.update_layout(
-        height=330,
-        margin=dict(l=10, r=10, t=10, b=10),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        xaxis=dict(visible=False),
-        yaxis=dict(visible=False),
-        showlegend=False,
-    )
-    return fig
-
-
-def _make_heatmap() -> go.Figure:
-    tissues = ["Brain", "Heart", "Liver", "Lung", "Kidney", "Spleen", "Blood", "Skin"]
-    samples = ["A", "B", "C", "D"]
-    values = np.array([
-        [2.1, 1.7, 2.4, 1.5],
-        [1.6, 1.9, 2.1, 1.4],
-        [3.2, 2.8, 4.0, 2.3],
-        [2.8, 2.5, 3.0, 2.7],
-        [2.0, 1.8, 2.5, 1.9],
-        [1.5, 1.2, 1.8, 1.4],
-        [2.6, 2.3, 2.9, 2.8],
-        [1.7, 1.5, 2.2, 1.3],
-    ])
-    fig = go.Figure(data=go.Heatmap(z=values, x=samples, y=tissues, colorscale="BuPu", hovertemplate="Tissue %{y}<br>Sample %{x}<br>Expression: %{z}<extra></extra>"))
-    fig.update_layout(height=260, margin=dict(l=10, r=10, t=10, b=10), paper_bgcolor="rgba(0,0,0,0)")
-    return fig
-
-
-def _make_boxplot() -> go.Figure:
-    tissues = ["Brain", "Heart", "Liver", "Lung", "Kidney", "Spleen", "Blood", "Skin"]
-    arrays = [
-        [12.1, 13.3, 14.0, 16.2, 15.0, 13.4, 12.9],
-        [9.2, 10.8, 11.4, 10.1, 12.2, 11.8, 10.7],
-        [15.4, 16.1, 17.3, 15.9, 18.0, 14.9, 16.8],
-        [13.0, 14.2, 14.9, 12.8, 13.9, 12.5, 14.6],
-        [8.8, 9.5, 10.0, 11.1, 9.7, 10.4, 9.9],
-        [7.4, 8.0, 9.2, 8.9, 8.5, 7.6, 8.8],
-        [11.0, 12.0, 12.5, 13.0, 11.8, 12.9, 11.7],
-        [9.0, 9.8, 10.7, 9.4, 10.1, 9.2, 10.8],
-    ]
-    fig = go.Figure()
-    for tissue, data in zip(tissues, arrays):
-        fig.add_trace(go.Box(y=data, name=tissue, boxpoints=False, line=dict(color="#0f172a"), fillcolor="#8ad1ff", opacity=0.65))
-    fig.update_layout(
-        height=260,
-        margin=dict(l=10, r=10, t=30, b=10),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        showlegend=False,
-    )
-    return fig
-
-
-def _make_target_graph() -> go.Figure:
-    nodes = [
-        ("PTEN", 0.1, 0.7), ("FOXO1", 0.5, 0.8), ("PDCD4", 0.9, 0.7),
-        ("TPM1", 0.2, 0.3), ("RECK", 0.8, 0.3), ("BCL2", 0.6, 0.1),
-    ]
-    edges = [
-        ("PTEN", "FOXO1"), ("PTEN", "PDCD4"), ("PDCD4", "RECK"), ("TPM1", "BCL2"), ("FOXO1", "RECK"), ("PDCD4", "BCL2"),
-    ]
-    fig = go.Figure()
-    for name, x, y in nodes:
-        fig.add_trace(go.Scatter(x=[x], y=[y], mode="markers+text", text=[name], marker=dict(size=18, color="#14b8a6"), textposition="top center", showlegend=False))
-    for source, target in edges:
-        xs = [next(x for n, x, _ in nodes if n == source), next(x for n, _, y in nodes if n == target)]
-        ys = [next(y for n, _, y in nodes if n == source), next(y for n, x, _ in nodes if n == target)]
-        fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", line=dict(color="#9ca3af", width=1.5), showlegend=False, hoverinfo="skip"))
-    fig.update_layout(
-        height=260,
-        margin=dict(l=10, r=10, t=10, b=10),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        xaxis=dict(visible=False),
-        yaxis=dict(visible=False),
-    )
-    return fig

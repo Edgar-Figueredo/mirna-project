@@ -1,97 +1,57 @@
-"""Streamlit components for Structure view — replaces dummy _make_variant_structure_figure."""
+"""Streamlit view of a precursor's 2D secondary structure."""
 
 from __future__ import annotations
 
 import streamlit as st
-from mirscope.structure.data_loader import miRNADataCache
+
+from mirscope import data
 from mirscope.structure.structure_calculator import StructureCalculator
 from mirscope.structure.structure_renderer import StructureRenderer
-from pathlib import Path
 
 
-def render_structure_view(
-    data_cache: miRNADataCache,
-    mirna_name: str = "MIR21",
-    color_mode: str = "nucleotide",
-) -> None:
-    """Render the full Structure panel for a miRNA precursor."""
-    st.markdown('<div class="card"><h3>Precursor Structure & Variant Viewer</h3>', unsafe_allow_html=True)
+@st.cache_data(max_entries=64)
+def _structure_figure(name: str, sequence: str, structure: str, seed: str | None, color_mode: str, height: int):
+    coords = StructureCalculator.compute_layout(sequence=sequence, structure=structure, seed_sequence=seed)
+    return StructureRenderer.render_structure(
+        coords,
+        color_mode=color_mode,
+        title=f"{name} precursor (n={len(sequence)})",
+        height=height,
+    )
 
-    left, right = st.columns([1.5, 0.9], gap="medium")
 
+def render_structure_view(name: str, color_mode: str = "nucleotide", height: int = 420, show_details: bool = True) -> None:
+    """Render the 2D structure of one precursor plus its key figures."""
+    precursor = data.precursor_row(name)
+    if precursor is None:
+        st.warning(f"No RNAfold structure is available for **{name}**.", icon=":material/warning:")
+        return
+
+    arm_rows = data.arms_for(name)
+    five_p = arm_rows[arm_rows["arm"] == "5p"]
+    seed = five_p.iloc[0]["seed_2_8"] if not five_p.empty else None
+    if not isinstance(seed, str) or not seed:
+        seed = None  # arm known only from the GFF3, without a sequence
+
+    fig = _structure_figure(name, precursor["sequence"], precursor["structure"], seed, color_mode, height)
+
+    if not show_details:
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+        return
+
+    left, right = st.columns([2.2, 1], gap="medium")
     with left:
-        precursor = data_cache.get_precursor_by_name(mirna_name)
-        if precursor is None:
-            st.error(f"Precursor '{mirna_name}' not found.")
-            return
-
-        mature_arms = data_cache.get_mature_arms_by_precursor(mirna_name)
-        seed_seq = None
-        if mature_arms:
-            five_p = next((a for a in mature_arms if a["arm"] == "5p"), None)
-            if five_p:
-                seed_seq = five_p["seed_2_8"]
-
-        coords = StructureCalculator.compute_layout(
-            sequence=precursor["sequence"],
-            structure=precursor["structure"],
-            seed_sequence=seed_seq,
-        )
-
-        fig = StructureRenderer.render_structure(
-            coords,
-            color_mode=color_mode,
-            title=f"{mirna_name} Precursor Structure (n={precursor['length']})",
-            height=330,
-        )
-        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
         st.markdown(StructureRenderer.render_legend(), unsafe_allow_html=True)
-
     with right:
-        tier_badge_class = ("tier-1" if precursor["confidence_tier"] == "Tier1" 
-                           else "tier-2" if precursor["confidence_tier"] == "Tier2" 
-                           else "tier-3")
-        st.markdown(
-            f"""
-            <div style="display:flex;flex-direction:column;gap:12px;">
-                <div style="background:#f8fafc;border:1px solid #dfe7ee;border-radius:14px;padding:14px 16px;">
-                    <div style="font-size:0.7rem;letter-spacing:0.08em;color:#64748b;text-transform:uppercase;font-weight:800;">miRNA</div>
-                    <div style="font-weight:800;font-size:1.4rem;letter-spacing:-0.04em;margin-top:4px;">{mirna_name}</div>
-                    <div style="color:#64748b;font-size:0.8rem;margin-top:2px;">Precursor locus</div>
-                </div>
-                <div style="background:#f8fafc;border:1px solid #dfe7ee;border-radius:14px;padding:14px 16px;">
-                    <div style="font-size:0.7rem;letter-spacing:0.08em;color:#64748b;text-transform:uppercase;font-weight:800;">MFE</div>
-                    <div style="font-weight:800;font-size:1.8rem;letter-spacing:-0.05em;margin-top:4px;color:#0f172a;">{precursor['delta_G']:.1f}</div>
-                    <div style="color:#64748b;font-size:0.8rem;margin-top:4px;">kcal/mol</div>
-                </div>
-                <div style="background:#f8fafc;border:1px solid #dfe7ee;border-radius:14px;padding:14px 16px;">
-                    <div style="font-size:0.7rem;letter-spacing:0.08em;color:#64748b;text-transform:uppercase;font-weight:800;">Confidence</div>
-                    <div style="margin-top:8px;"><span class="tier-badge {tier_badge_class}">{precursor["confidence_tier"]}</span></div>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-    st.markdown('</div>', unsafe_allow_html=True)
-
-
-def render_structure_search() -> None:
-    """Render a search/selection widget for choosing a miRNA."""
-    data_cache = miRNADataCache()
-
-    col1, col2 = st.columns([2, 1])
-    with col1:
-        query = st.text_input("🔍 Search miRNA", placeholder="e.g., MIR21, let-7", key="mirna_search")
-    with col2:
-        color_mode = st.selectbox("Color by", ["nucleotide", "region"], key="color_mode")
-
-    if query:
-        results = data_cache.search_mirnas(query)
-        if results:
-            selected = st.selectbox("Select:", results, key="mirna_select")
-            render_structure_view(data_cache, selected, color_mode)
-        else:
-            st.info("No matches found.")
-    else:
-        render_structure_view(data_cache, "MIR21", color_mode)
+        st.metric("Minimum free energy", f"{precursor['delta_G']:.1f} kcal/mol", border=True)
+        st.metric("MFE density", f"{precursor['mfe_density']:.3f} kcal/mol/nt", border=True)
+        st.metric("Length", f"{int(precursor['length'])} nt", border=True)
+        if "z_score" in precursor and precursor["z_score"] == precursor["z_score"]:
+            st.metric("Shuffle z-score", f"{precursor['z_score']:.2f}", border=True,
+                      help="MFE versus dinucleotide-shuffled sequences. More negative means more stable than chance.")
+        if "gc_content" in precursor and precursor["gc_content"] == precursor["gc_content"]:
+            st.metric("GC content", f"{precursor['gc_content']:.1%}" if precursor["gc_content"] <= 1 else f"{precursor['gc_content']:.1f}%", border=True)
+        st.metric("Confidence", precursor["confidence_tier"], border=True)
+        with st.expander("Sequence and dot-bracket"):
+            st.code(f"{precursor['sequence']}\n{precursor['structure']}", language=None)

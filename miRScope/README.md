@@ -8,6 +8,8 @@ imported or modified from here.
 
 ```bash
 cd miRScope
+./run.sh                             # uses .venv-1, no activation needed
+# or:
 source .venv-1/bin/activate          # or: ./.venv-1/bin/python -m streamlit ...
 streamlit run app.py                 # http://localhost:8501
 ```
@@ -24,13 +26,16 @@ Fresh environment: `python3.13 -m venv .venv && .venv/bin/pip install -r require
 
 ```
 miRScope/
-├── app.py                      entry point (st.set_page_config + page layout)
+├── app.py                      entry point: page config, st.navigation, sidebar miRNA selector
+├── app_pages/                  one script per section (dashboard, browse, annotation, structure,
+│                               expression, targets, variants, comparative, downloads, about, docs)
 ├── mirscope/                   application package
 │   ├── components.py           UI components, CSS injection, Plotly figures
+│   ├── data.py                 cached read-only queries on ../data/mirscope.db + selected-miRNA state
 │   ├── mock_data.py            demo data used by app.py
 │   ├── services/
 │   │   └── structural_analysis.py   matrix subtraction, accessibility, motif annotation
-│   ├── structure/              2D precursor-structure viewer (prototype, not wired into app.py)
+│   ├── structure/              2D precursor-structure viewer (used by Dashboard, Structure, Comparative)
 │   │   ├── data_loader.py      reads ../data/processed TSVs (cached)
 │   │   ├── structure_calculator.py
 │   │   ├── structure_renderer.py
@@ -49,15 +54,25 @@ Import everything through the package, e.g.
 
 ## Data
 
-The app does not copy datasets. `mirscope/structure/data_loader.py`
-resolves `<repo>/data/processed` from its own location (`DEFAULT_DATA_ROOT`)
-and reads:
+The app reads `../data/mirscope.db` (SQLite, opened read-only), built by
+`../scripts/build_database.py`. Rebuild it from the repo root with:
 
-- `rnafold/rnafold_summary.tsv`
-- `master_table_arm_level.tsv`
-- `expression/dashr_mirna_expression.tsv`
+```bash
+python3 scripts/build_database.py --force
+```
 
-The main dashboard (`app.py`) currently uses only `mock_data.py`.
+The query cache is keyed on the file's modification time, so a rebuilt
+database is picked up without restarting the app.
+
+Two inputs still come from TSV files in `../data/processed`:
+
+- `mirna_target_functional.tsv` and `master_table_gene_level.tsv`: per-pair
+  CLIP flag, TargetScan context++ and gene annotation (GO, KEGG, Reactome).
+  The database stores score and CLIP once per mature arm, not per target.
+- `litregvar/litregvar_variants.tsv`: literature evidence for variants.
+
+`mock_data.py` feeds only the WT-vs-variant demo tab in Comparative analysis.
+Without ViennaRNA (`import RNA`) the structure viewer falls back to a synthetic layout.
 
 ## Relationship to the research scripts
 

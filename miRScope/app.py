@@ -1,64 +1,62 @@
-"""miRScope — dashboard frontend prototype."""
+"""miRScope entry point: page config, navigation and the shared miRNA selector."""
 
 from __future__ import annotations
 
 import streamlit as st
 
-from mirscope.components import (
-    inject_styles,
-    metric_card,
-    render_biogenesis_flow,
-    render_expression_and_targets,
-    render_sidebar,
-    render_structure_panel,
-    render_topbar,
-    render_variant_table,
-    hero,
-)
-from mirscope.mock_data import structural_demo, variants
-
+from mirscope import data
+from mirscope.components import inject_styles, render_sidebar_brand
 
 st.set_page_config(
-    page_title="miRScope | Dashboard",
-    page_icon="◉",
+    page_title="miRScope",
+    page_icon=":material/genetics:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
+inject_styles()
+data.init_state()
 
-def main() -> None:
-    inject_styles()
-    render_sidebar()
+page = st.navigation(
+    {
+        "": [
+            st.Page("app_pages/dashboard.py", title="Dashboard", icon=":material/home:", default=True),
+        ],
+        "Explore": [
+            st.Page("app_pages/browse.py", title="Browse miRNAs", icon=":material/search:"),
+            st.Page("app_pages/annotation.py", title="Annotation", icon=":material/description:"),
+            st.Page("app_pages/structure.py", title="Structure", icon=":material/genetics:"),
+            st.Page("app_pages/expression.py", title="Expression", icon=":material/monitoring:"),
+            st.Page("app_pages/targets.py", title="Targets", icon=":material/target:"),
+            st.Page("app_pages/variants.py", title="Variants", icon=":material/bug_report:"),
+        ],
+        "Analysis": [
+            st.Page("app_pages/comparative.py", title="Comparative analysis", icon=":material/compare_arrows:"),
+        ],
+        "Resources": [
+            st.Page("app_pages/downloads.py", title="Downloads", icon=":material/download:"),
+            st.Page("app_pages/about.py", title="About", icon=":material/info:"),
+            st.Page("app_pages/documentation.py", title="Documentation", icon=":material/menu_book:"),
+        ],
+    },
+    position="sidebar",
+)
 
-    st.markdown("<div style='margin-left: 0;'></div>", unsafe_allow_html=True)
-    render_topbar()
+missing = data.missing_files()
+if missing:
+    st.error("Processed data files are missing, so data pages cannot load:\n\n" + "\n".join(f"- `{m}`" for m in missing))
 
-    hero()
+with st.sidebar:
+    render_sidebar_brand()
+    if not missing:
+        names = data.precursor_names()
+        if st.session_state[data.SESSION_KEY] not in names:
+            st.session_state[data.SESSION_KEY] = data.DEFAULT_MIRNA if data.DEFAULT_MIRNA in names else names[0]
+        st.selectbox(
+            "Selected miRNA precursor",
+            options=names,
+            key=data.SESSION_KEY,
+            help="Type to search. Annotation, Structure, Expression, Targets and Variants show this precursor.",
+        )
 
-    metric_values = [
-        ("Total miRNAs", "2,588", "Total annotated"),
-        ("Genomic loci", "2,344", "Unique loci"),
-        ("Expression datasets", "186", "Tissues / conditions"),
-        ("Variants", "15,842", "Total variants"),
-        ("Predicted targets", "1.2M", "Predicted target interactions"),
-    ]
-    cols = st.columns(5)
-    for col, (label, value, delta) in zip(cols, metric_values):
-        metric_card(col, label, value, delta)
-
-    st.markdown("<div style='height: 18px;'></div>", unsafe_allow_html=True)
-    render_biogenesis_flow()
-
-    demo_structure = structural_demo()
-    st.markdown("<div style='height: 18px;'></div>", unsafe_allow_html=True)
-    render_structure_panel(demo_structure)
-
-    st.markdown("<div style='height: 18px;'></div>", unsafe_allow_html=True)
-    render_expression_and_targets()
-
-    st.markdown("<div style='height: 18px;'></div>", unsafe_allow_html=True)
-    render_variant_table(variants())
-
-
-if __name__ == "__main__":
-    main()
+page.run()

@@ -1,0 +1,40 @@
+"""How to use the app."""
+
+import streamlit as st
+
+st.title("Documentation")
+st.markdown(
+    """
+### Choosing a miRNA
+Pick a precursor in the sidebar selector, or select a row in **Browse miRNAs** and press a
+section button. The choice is kept while you move between sections.
+
+### Sections
+| Section | Shows |
+|---|---|
+| Dashboard | Catalogue totals and a snapshot of the selected precursor |
+| Browse miRNAs | Searchable table of all precursors with tier and chromosome filters |
+| Annotation | Locus coordinates, mature arms, seeds and family |
+| Structure | Interactive RNAfold 2D structure, coloured by nucleotide, region or pair type |
+| Expression | DASHR peak RPM per tissue for each mature arm |
+| Targets | miRDB / TargetScan targets with CLIP support and pathways |
+| Variants | Curated disease variants with ΔΔG and impact class |
+| Comparative analysis | Several precursors side by side, plus the WT-vs-variant demo |
+| Downloads | The SQLite database, each of its tables, and per-miRNA subsets |
+
+### Identifiers
+Precursors use GENCODE gene symbols such as `MIR21`. Mature arms use miRBase names such as `hsa-miR-21-5p`.
+
+### Data
+Everything comes from `data/mirscope.db`. After rebuilding it, the app picks up the new file automatically:
+```bash
+python3 scripts/build_database.py --force
+```
+
+### Running locally
+```bash
+cd miRScope
+./.venv-1/bin/python -m streamlit run app.py
+```
+"""
+)
