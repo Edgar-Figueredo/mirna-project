@@ -35,15 +35,16 @@ miRScope/
 │   ├── mock_data.py            demo data used by app.py
 │   ├── services/
 │   │   └── structural_analysis.py   matrix subtraction, accessibility, motif annotation
-│   ├── structure/              2D precursor-structure viewer (used by Dashboard, Structure, Comparative)
-│   │   ├── data_loader.py      reads ../data/processed TSVs (cached)
-│   │   ├── structure_calculator.py
-│   │   ├── structure_renderer.py
-│   │   └── structure_components.py
+│   ├── structure/              precursor-structure viewer (Dashboard, Structure, Comparative)
+│   │   ├── model.py            StructureRecord loaded from structure_layout (no ViennaRNA needed)
+│   │   ├── render_svg.py       SVG from stored coordinates + annotation interface
+│   │   ├── structure_components.py   Streamlit view (iframe with hover, highlight, export)
+│   │   └── data_loader.py      legacy TSV reader (tests only)
 │   └── theme/                  design system: tokens.css, theme.css, inject_theme()
 ├── tests/                      app tests
 ├── assets/                     logo and reference images
 ├── docs/design-tokens.md       design-system reference
+├── docs/structure-visualization.md   structure layouts: what changes, regenerate, limits
 ├── .streamlit/config.toml      native Streamlit theme (mirrors tokens.css)
 ├── pytest.ini
 └── requirements.txt
@@ -72,7 +73,9 @@ Two inputs still come from TSV files in `../data/processed`:
 - `litregvar/litregvar_variants.tsv`: literature evidence for variants.
 
 `mock_data.py` feeds only the WT-vs-variant demo tab in Comparative analysis.
-Without ViennaRNA (`import RNA`) the structure viewer falls back to a synthetic layout.
+The structure viewer draws layouts stored in the `structure_layout` table, built by
+`../scripts/build_structure_layouts.py`. It needs no ViennaRNA at run time and never
+draws an invented structure. See [docs/structure-visualization.md](docs/structure-visualization.md).
 
 ## Relationship to the research scripts
 

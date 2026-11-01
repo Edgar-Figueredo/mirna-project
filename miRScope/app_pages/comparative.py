@@ -38,7 +38,7 @@ with tab_cmp:
         for i, n in enumerate(chosen):
             with cols[i % len(cols)]:
                 with st.container(border=True):
-                    render_structure_view(n, height=300, show_details=False)
+                    render_structure_view(n, color_mode="region", height=320, show_details=False)
 
 with tab_demo:
     st.warning(

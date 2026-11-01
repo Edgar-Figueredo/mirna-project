@@ -30,7 +30,7 @@ st.caption("Change the precursor in the sidebar. Each card links to the full sec
 left, right = st.columns([1.3, 1], gap="medium")
 with left:
     with st.container(border=True):
-        render_structure_view(name, height=360, show_details=False)
+        render_structure_view(name, color_mode="region", height=360, show_details=False)
         st.page_link("app_pages/structure.py", label="Open structure", icon=":material/arrow_forward:")
 with right:
     with st.container(border=True):

@@ -17,6 +17,12 @@ st.set_page_config(
 inject_styles()
 data.init_state()
 
+# Deep link: ?mirna=MIR96 selects that precursor once, then the sidebar takes over.
+_qp = st.query_params.get("mirna")
+if _qp and st.session_state.get("_deep_link") != _qp:
+    st.session_state[data.SESSION_KEY] = _qp
+    st.session_state["_deep_link"] = _qp
+
 page = st.navigation(
     {
         "": [

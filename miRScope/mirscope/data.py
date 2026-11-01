@@ -16,6 +16,7 @@ Two things are not in the database and still come from TSV files:
 
 from __future__ import annotations
 
+import os
 import sqlite3
 from pathlib import Path
 
@@ -23,7 +24,8 @@ import pandas as pd
 import streamlit as st
 
 REPO_DATA = Path(__file__).resolve().parents[2] / "data"
-DB_PATH = REPO_DATA / "mirscope.db"
+# MIRSCOPE_DB overrides the database path (tests, or a scratch copy during development).
+DB_PATH = Path(os.environ.get("MIRSCOPE_DB", REPO_DATA / "mirscope.db"))
 DATA_ROOT = REPO_DATA / "processed"
 
 TSV_FILES = {
