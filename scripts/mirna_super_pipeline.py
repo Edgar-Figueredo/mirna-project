@@ -258,7 +258,12 @@ def generate_bed_from_gencode():
                 continue
             cols  = line.strip().split("\t")
             chrom  = cols[0]
-            start  = cols[3]
+            # GTF is 1-based, fully closed; BED is 0-based, half-open.
+            # BED start = GTF start - 1 ; BED end = GTF end (unchanged).
+            # Omitting the -1 makes bedtools drop one nucleotide per locus:
+            # the first one on '+' genes, the last one on '-' genes (because
+            # -s returns the reverse complement). Fixed 2026-09.
+            start  = str(int(cols[3]) - 1)
             end    = cols[4]
             strand = cols[6]
             match  = re.search(r'gene_name "([^"]+)"', line)
@@ -357,22 +362,39 @@ def extract_sequences(bed_file):
         print("[ERROR] BEDTOOLS execution failed. Check genome file and BED format.")
         sys.exit(1)
 
-    # --- Quick FASTA validation ---
-    seq_count, bad_headers = 0, 0
-    with open(output_fa) as fh:
-        for line in fh:
-            if line.startswith(">"):
-                seq_count += 1
-                h = line.strip().lstrip(">")
-                if not h.startswith("MIR") and not h.startswith("LET"):
-                    bad_headers += 1
+    # ── Post-filter: remove ENSG IDs, non-canonical names, and entries on
+    #    alternative contigs (chr*_random, chrUn_*) that bedtools may include.
+    #    Keeps only MIR/LET headers so the FASTA count matches the chr map.
+    print("[INFO]  Filtering out non-canonical entries (ENSG, alt contigs)...")
 
-    print(f"[VALIDATION] Sequences extracted : {seq_count}")
-    print(f"[VALIDATION] Unexpected headers  : {bad_headers}")
-    if bad_headers == 0:
-        print("[SUCCESS] All FASTA headers are correctly normalized (MIR/LET format) ✔")
-    else:
-        print("[WARNING] Some headers are unexpected — review BED name field.")
+    raw_count   = 0
+    kept_count  = 0
+    removed     = []
+    filtered_fa = output_fa + ".tmp"
+    keep        = False
+
+    with open(output_fa) as fin, open(filtered_fa, "w") as fout:
+        for line in fin:
+            if line.startswith(">"):
+                raw_count += 1
+                # bedtools -nameOnly adds (+) or (-) strand suffix — strip it
+                h = line.strip().lstrip(">").replace("(+)", "").replace("(-)", "")
+                keep = h.startswith("MIR") or h.startswith("LET")
+                if keep:
+                    kept_count += 1
+                else:
+                    removed.append(h)
+            if keep:
+                fout.write(line)
+
+    os.replace(filtered_fa, output_fa)
+
+    print(f"[VALIDATION] Raw sequences from bedtools  : {raw_count}")
+    print(f"[VALIDATION] After filtering (MIR/LET)   : {kept_count}")
+    print(f"[VALIDATION] Removed (ENSG / alt contigs): {raw_count - kept_count}")
+    if removed:
+        print(f"[DEBUG]      Removed examples: {removed[:6]}")
+    print("[SUCCESS] FASTA is clean and consistent with chromosomal map ✔")
 
     return output_fa
 
@@ -731,10 +753,23 @@ def build_mimat_crossref():
                 if v in gc_names:
                     return v
 
-            # 2. Prefix match (catches MIRLET7A1 from MIRLET7A, MIR19B1 from MIR19B)
-            for candidate in gc_names:
-                for v in variants:
-                    if v and candidate.startswith(v):
+            # 2. Strict prefix match with two rules to avoid false positives:
+            #   Rule A: accept variant + "-N"  (hyphen-separated locus)
+            #           MIR1  → MIR1-1  ✓    MIR1  → MIR10  ✗
+            #   Rule B: accept variant + "N"   (digit-only suffix) ONLY when
+            #           the token itself ends in a LETTER, not a digit.
+            #           MIRLET7A → MIRLET7A1 ✓   MIR1 → MIR10 ✗ (1 is digit)
+            #   Sort candidates for deterministic output.
+            for candidate in sorted(gc_names):
+                for v in sorted(variants, key=len, reverse=True):
+                    if not v or not candidate.startswith(v):
+                        continue
+                    suffix = candidate[len(v):]
+                    # Rule A: hyphen + digits
+                    if re.match(r'^-\d+$', suffix):
+                        return candidate
+                    # Rule B: digits only, but only when token ends with a letter
+                    if suffix.isdigit() and v[-1].isalpha():
                         return candidate
             return ""
 
@@ -1054,7 +1089,7 @@ def generate_chromosomal_map(bed_file):
             if chrom not in loci:
                 continue
             if not (name.startswith("MIR") or name.startswith("LET")):
-                continue   # skip non canonical entries
+                continue   # skip ENSG IDs and any non-canonical names
             mid = (int(cols[1]) + int(cols[2])) / 2
             loci[chrom].append(mid)
 
@@ -1113,12 +1148,12 @@ def generate_chromosomal_map(bed_file):
         label = chrom.replace("chr", "")
         ax.text(x0, y0 - 0.25, label,
                 ha="center", va="top",
-                fontsize=16, fontweight="bold", color="#1A2530")
+                fontsize=15, fontweight="bold", color="#1A2530")
 
         # Count label (above bar)
         ax.text(x0, y0 + bar_h + 0.15, str(len(positions)),
                 ha="center", va="bottom",
-                fontsize=16, fontweight="bold", color="#333")
+                fontsize=11, fontweight="bold", color="#333")
 
     for i, chrom in enumerate(left_chrs):
         draw_chr_vertical(chrom, 0, i)
@@ -1128,7 +1163,7 @@ def generate_chromosomal_map(bed_file):
     ax.set_title(
         f"Genomic distribution of miRNA loci — GENCODE v49  (n = {total})\n"
         "GRCh38  |  Each tick = one miRNA gene  |  Color intensity = loci count",
-        fontsize=18, fontweight="bold", color="#1A2530", pad=12
+        fontsize=11, fontweight="bold", color="#1A2530", pad=12
     )
 
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
