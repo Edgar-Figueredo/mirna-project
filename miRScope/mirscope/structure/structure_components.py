@@ -70,7 +70,7 @@ body{{margin:0;font-family:Inter,Helvetica,Arial,sans-serif;background:#fff;colo
 .bar button{{padding:6px 11px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;font:inherit;cursor:pointer}}
 .bar button:hover{{background:#e2e8f0}}
 .bar .msg{{color:#b45309}}
-#{uid} svg{{width:100%;height:{height - 52}px;display:block}}
+#{uid} svg{{width:100%;height:auto;max-height:{height - 52}px;display:block}}
 #{uid} .nt{{cursor:default}}
 </style></head><body>
 <div class="bar"><input id="{uid}-q" placeholder="Highlight positions, e.g. 10-16, 42" aria-label="Highlight positions">
@@ -79,6 +79,11 @@ body{{margin:0;font-family:Inter,Helvetica,Arial,sans-serif;background:#fff;colo
 <script>
 (function(){{
   const root=document.getElementById({json.dumps(uid)}); const svg=root.querySelector('svg');
+  // The header (name, MFE, RNAfold version) repeats the page, so it is hidden here and restored on export.
+  const fullVB=svg.getAttribute('viewBox'), fullH=svg.getAttribute('height'), hdr=svg.querySelector('g.hdr');
+  if(hdr){{ const h=parseFloat(hdr.dataset.h)||0, v=fullVB.split(/\\s+/).map(Number);
+    hdr.style.display='none'; svg.setAttribute('viewBox',[v[0],v[1]+h,v[2],v[3]-h].join(' '));
+    svg.setAttribute('height',String(parseFloat(fullH)-h)); }}
   const byPos={{}}; svg.querySelectorAll('.nt').forEach(g=>byPos[g.dataset.pos]=g);
   function setHover(g,on){{
     g.classList.toggle('hover',on); const p=g.dataset.pair;
@@ -98,11 +103,13 @@ body{{margin:0;font-family:Inter,Helvetica,Arial,sans-serif;background:#fff;colo
     }});
     if(bad.length) msg.textContent='Not in 1–'+n+': '+bad.slice(0,5).join(', ');
   }});
-  function serialize(){{ const c=svg.cloneNode(true); c.querySelectorAll('.hover,.partner').forEach(e=>e.classList.remove('hover','partner')); return new XMLSerializer().serializeToString(c); }}
+  function serialize(){{ const c=svg.cloneNode(true); c.querySelectorAll('.hover,.partner').forEach(e=>e.classList.remove('hover','partner'));
+    c.setAttribute('viewBox',fullVB); c.setAttribute('height',fullH); const ch=c.querySelector('g.hdr'); if(ch) ch.style.display='';
+    return new XMLSerializer().serializeToString(c); }}
   function download(blob,name){{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{{URL.revokeObjectURL(a.href);a.remove();}},500); }}
   document.getElementById({json.dumps(uid + "-svg")}).onclick=()=>download(new Blob([serialize()],{{type:'image/svg+xml'}}),{json.dumps(filename + ".svg")});
   document.getElementById({json.dumps(uid + "-png")}).onclick=()=>{{
-    const vb=svg.viewBox.baseVal, scale=3, img=new Image();
+    const fv=fullVB.split(/\\s+/).map(Number), vb={{width:fv[2],height:fv[3]}}, scale=3, img=new Image();
     img.onload=()=>{{ const cv=document.createElement('canvas'); cv.width=vb.width*scale; cv.height=vb.height*scale;
       const ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height); ctx.drawImage(img,0,0,cv.width,cv.height);
       cv.toBlob(b=>download(b,{json.dumps(filename + ".png")}),'image/png'); }};
@@ -145,8 +152,6 @@ def render_structure_view(
     left, right = st.columns([2.4, 1], gap="medium")
     with left:
         st.iframe(viewer, height=height)
-        st.download_button("Download SVG", svg, file_name=f"{rec.name}_{rec.mi_id}.svg", mime="image/svg+xml",
-                           icon=":material/download:", key=f"dl_svg_{rec.mi_id}_{color_mode}")
     with right:
         _details_panel(rec)
 

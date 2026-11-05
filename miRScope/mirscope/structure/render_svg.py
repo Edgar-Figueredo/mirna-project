@@ -161,10 +161,12 @@ def render_svg(
         fold = (f"RNAfold {rec.viennarna_version}, default parameters"
                 if rec.viennarna_version else "RNAfold (version not recorded)")
         mfe = f"MFE {rec.mfe:.1f} kcal/mol" if rec.mfe is not None else "MFE n/a"
+        out.append(f'<g class="hdr" data-h="{_fmt(HEADER_H)}">')
         out.append(f'<text class="hdr1" x="{_fmt(minx + 14)}" y="{_fmt(top + 24)}">'
                    f'{escape(rec.name)} · {escape(rec.mi_id)} · {mfe} · {n} nt</text>')
         out.append(f'<text class="hdr2" x="{_fmt(minx + 14)}" y="{_fmt(top + 44)}">'
                    f'{escape(fold)} · layout: {escape(rec.layout_type)} (display only)</text>')
+        out.append('</g>')
 
     # backbone
     out.append('<g class="backbone">')
