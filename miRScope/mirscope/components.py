@@ -142,85 +142,6 @@ def inject_styles() -> None:
             font-size: 0.8rem;
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
         }
-        .hero-shell {
-            background: linear-gradient(135deg, #ffffff 0%, #f3fbfb 100%);
-            border: 1px solid var(--line);
-            border-radius: 22px;
-            box-shadow: 0 14px 38px rgba(15, 23, 42, 0.05);
-            padding: 20px 24px 18px;
-            margin-bottom: 18px;
-        }
-        .hero-title {
-            font-size: 3.3rem;
-            line-height: 1;
-            letter-spacing: -0.06em;
-            margin: 0 0 12px;
-            color: #0f172a;
-            font-weight: 800;
-        }
-        .hero-title .accent {
-            color: #14b8a6;
-        }
-        .hero-sub {
-            font-size: 1.08rem;
-            color: var(--muted);
-            max-width: 620px;
-            margin-bottom: 18px;
-        }
-        .hero-cta {
-            padding: 0.9rem 1.4rem;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #0f172a, #1d4ed8);
-            border: 0;
-            color: white;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .hero-visual {
-            position: relative;
-            min-height: 240px;
-            border-radius: 18px;
-            background: radial-gradient(circle at top, rgba(30,199,177,0.12), rgba(56,189,248,0.08) 45%, rgba(255,255,255,0) 70%);
-            overflow: hidden;
-        }
-        .molecule {
-            position: absolute;
-            right: 18px;
-            top: 12px;
-            width: 300px;
-            height: 200px;
-            border-radius: 24px;
-            background: linear-gradient(180deg, rgba(17,24,39,0.02), rgba(17,24,39,0));
-        }
-        .molecule .node {
-            position: absolute;
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #22d3ee;
-            box-shadow: 0 0 0 4px rgba(34,211,238,0.14);
-        }
-        .molecule .node.alt {
-            background: #0ea5e9;
-        }
-        .molecule .node.mint {
-            background: #14b8a6;
-        }
-        .molecule .stem {
-            position: absolute;
-            inset: 24px 26px 18px 26px;
-            border: 2px solid rgba(15, 23, 42, 0.12);
-            border-radius: 32px;
-            transform: rotate(-12deg);
-        }
-        .molecule .stem::before, .molecule .stem::after {
-            content: "";
-            position: absolute;
-            inset: 18px 12px 18px 12px;
-            border: 2px solid rgba(15, 23, 42, 0.1);
-            border-radius: 28px;
-            transform: rotate(12deg);
-        }
         .card {
             background: rgba(255,255,255,0.92);
             border: 1px solid var(--line);
@@ -428,40 +349,6 @@ def metric_card(container, label: str, value: str, delta: str) -> None:
                 <div class="label">{label}</div>
                 <div class="value">{value}</div>
                 <div class="delta">{delta}</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-
-def hero() -> None:
-    left, right = st.columns([1.35, 1], gap="medium")
-    with left:
-        st.markdown(
-            """
-            <div class="hero-shell">
-                <div class="hero-title">miR<span class="accent">Scope</span></div>
-                <div class="hero-sub">Explore. Annotate. Interpret.<br>A comprehensive platform for miRNA annotation, structural analysis, expression, targets, and variant interpretation.</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        if st.button("Explore miRNAs", icon=":material/arrow_forward:", type="primary"):
-            st.switch_page("app_pages/browse.py")
-    with right:
-        st.markdown(
-            """
-            <div class="hero-shell hero-visual">
-                <div class="molecule">
-                    <div class="stem"></div>
-                    <div class="node" style="left: 50px; top: 110px;"></div>
-                    <div class="node alt" style="left: 110px; top: 70px;"></div>
-                    <div class="node mint" style="left: 150px; top: 110px;"></div>
-                    <div class="node" style="left: 220px; top: 70px;"></div>
-                    <div class="node alt" style="left: 170px; top: 150px;"></div>
-                    <div class="node mint" style="left: 110px; top: 150px;"></div>
-                    <div class="node alt" style="left: 210px; top: 155px;"></div>
-                </div>
             </div>
             """,
             unsafe_allow_html=True,
