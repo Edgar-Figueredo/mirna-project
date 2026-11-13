@@ -64,3 +64,37 @@ def test_wt_mt_view_is_prepared_but_not_implemented():
     assert d == {"gained": {(2, 7)}, "lost": {(1, 8)}, "kept": {(0, 9)}}
     with pytest.raises(NotImplementedError):
         render_comparison_svg(make_record(), make_record())
+
+
+def test_screen_svg_is_transparent_and_export_is_white():
+    rec = make_record()
+    screen = render_svg(rec, show_header=False, show_legend=False)
+    assert 'class="bg"' not in screen and "#ffffff\"/>" not in screen.split("<g", 1)[0]
+    export = render_svg(rec, background="#ffffff")
+    assert '<rect class="bg"' in export and 'fill="#ffffff"' in export
+
+
+def test_palette_mirrors_design_tokens():
+    import re
+    from pathlib import Path
+    from mirscope.structure.render_svg import STRUCT_PALETTE
+    css = (Path(__file__).resolve().parents[1] / "mirscope" / "theme" / "tokens.css").read_text()
+    tokens = dict(re.findall(r"--(struct-[a-z0-9-]+):\s*(#[0-9a-fA-F]{6})", css))
+    assert {k: v.lower() for k, v in tokens.items()} == {k: v.lower() for k, v in STRUCT_PALETTE.items()}
+
+
+def test_wt_mt_pair_hooks():
+    rec = make_record()
+    svg = render_svg(rec, pair_styles={(0, 9): "lost"}, extra_pairs=[(3, 6, "gained")])
+    assert 'class="bp bp-gc bp-lost" data-i="1" data-j="10"' in svg
+    assert 'class="bp-extra bp-gained" data-i="4" data-j="7"' in svg
+
+
+def test_segments_and_classification():
+    rec = make_record()
+    segs = rec.segments()
+    assert sorted(p for s in segs for p in s["positions"]) == list(range(rec.length))
+    assert {s["type"] for s in segs} == {"helix", "apical_loop"}
+    c = rec.classify_position(1)
+    assert c["in_seed"] and c["partner"] == 9 and c["arm"] == "5p"
+    assert rec.classify_position(2)["near_cut"] == [{"site": "Dicer 5p", "distance": 0}]

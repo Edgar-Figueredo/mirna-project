@@ -76,9 +76,11 @@ Every token in `tokens.css` is tagged in a comment:
 | `--sequential-1..6` | teal ramp, light→dark | Proposed | Expression, base-pair probability, **conservation, GC content** — all reuse this one ramp by design (sequential = one hue for magnitude) |
 | `--categorical-1..3` | teal / blue / magenta | Proposed | Identity (e.g. target-graph node type). **Capped at 3** — a validator run shows a 4th hue collides under color-vision deficiency once any two categories can sit adjacent. A 4th category folds into "Other," never a 4th hue. |
 | `--motif-detected/-created/-destroyed` | = success/warning/error | Proposed | Realigned onto existing status tokens instead of a separate hue family |
-| `--region-seed/-stem/-loop/-unpaired` | ⚠ **PLACEHOLDER** | Unconfirmed | Carried over from an orphaned prototype (`structure_renderer.py`, not imported by the running app). `seed` is currently identical to `--color-error` and `loop` to `--color-success` — a real collision between "anatomical label" and "severity." Needs a new hue before use. |
-| `--region-mature-mirna` / `--region-precursor` | ⚠ **PLACEHOLDER** | Unconfirmed | No value exists anywhere in the repo or Design System |
-| `--nt-a/u/g/c/n`, `--pair-gc/au/gu/other` | ⚠ **PLACEHOLDER** | Unconfirmed | Same orphaned-prototype source as above |
+| `--struct-stem/-terminal-loop/-internal-loop/-bulge/-multiloop/-unpaired` | blue / violet / cyan / indigo tints, gray-100 | **LIVE** | Fill of each nucleotide by structural element in the structure viewer (Region mode). Tints of primitives; hues from the brand board (Stem #3B82F6, Loop #A78BFA). |
+| `--struct-arm-5p` / `--struct-arm-3p` | brand-teal / brand-indigo | **LIVE** | Translucent ribbons marking the mature arms, so arm and loop type are both visible |
+| `--struct-seed` / `--struct-variant` | `#f59e0b` / `#ef4444` | **LIVE** | Seed (mature nt 2–8) fill; variant ring. Seed no longer collides with `--color-error`. |
+| `--struct-pair-gc/-au/-gu/-other` | navy thick / blue medium / violet dotted / gray dashed | **LIVE** | Base pairs differ by colour and stroke style |
+| `--struct-nt-a/-c/-g/-u`, `--struct-drosha`, `--struct-dicer` | viz tints; brand-indigo; viz-magenta-dark | **LIVE** | Nucleotide colour mode; processing-site arrows. `render_svg.STRUCT_PALETTE` mirrors every `--struct-*` value (checked by a test). |
 
 ## Typography, spacing, radius, shadow, borders
 

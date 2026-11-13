@@ -121,3 +121,19 @@ def test_existing_tables_unchanged_against_backup():
             mid = max_src if t == "data_source" else None
             assert _fingerprint(b, t, mid) == _fingerprint(c, t, mid), t
         assert c.execute("SELECT COUNT(*) FROM data_source WHERE id > ?", (max_src,)).fetchone()[0] == 1
+
+
+def test_labels_never_overlap_nucleotides():
+    """Cut, number, end and variant labels are placed off every nucleotide circle."""
+    from mirscope.structure.render_svg import NT_R, screen_coords
+    bad = []
+    for mi in all_ids():
+        rec = load_structure(DB, mi)
+        svg = render_svg(rec, show_header=False, show_legend=False)
+        xs, ys = screen_coords(rec)
+        labels = re.findall(r'<g class="(?:numbers|cuts)">(.*?)</g>(?=<g|$)', svg)
+        for x, y, text in re.findall(r'<text x="([-\d.]+)" y="([-\d.]+)"[^>]*>([^<]+)</text>', "".join(labels)):
+            x, y = float(x), float(y)
+            if any(math.hypot(x - a, y - b) < NT_R + 2 for a, b in zip(xs, ys)):
+                bad.append((mi, text))
+    assert bad == []

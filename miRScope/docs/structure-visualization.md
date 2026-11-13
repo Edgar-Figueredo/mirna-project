@@ -87,6 +87,65 @@ Curated variants are drawn on the precursor with their alleles in RNA
 orientation. On the − strand the alleles are complemented. For example, MIR96
 chr7:129774756 G>T is shown as C>A at position 14.
 
+## Viewer
+
+The Structure page draws the stored layout in an isolated viewer (`st.iframe`),
+so its styles and scripts cannot affect the rest of the app.
+
+- **Background.** On screen the SVG is transparent and sits on the app canvas.
+  There is no white rectangle in the SVG, the viewer document or the page.
+  Exports are a separate SVG with a white background, header and legend.
+- **Size.** The drawing area takes its height from the structure's aspect ratio,
+  capped by the page. Short, wide precursors leave no empty band, long ones are
+  never clipped, and small ones are not enlarged beyond 2.4 px per layout unit.
+- **Colour, Region mode.** Each nucleotide's fill shows its structural element:
+  stem, terminal loop, internal loop, bulge, multiloop or unpaired end.
+  Translucent ribbons mark the 5p and 3p mature arms, and amber marks the seed.
+  Pairs differ by colour and by stroke: G–C is thick navy, A–U is medium blue
+  and G·U is dotted violet. All colours are the `--struct-*` tokens in
+  `tokens.css`.
+- **Labels.** Cut-site arrows, numbering, 5′/3′ ends and variant labels are
+  placed so that they never overlap a nucleotide. A test checks this for all
+  1791 precursors.
+- **Interaction.**
+  - Drag to pan.
+  - Ctrl/⌘ + wheel or the − and + buttons to zoom.
+  - Fit, or double-click, to fit the view.
+  - 1:1 for one layout unit per pixel.
+  - Keys + − 0 and Esc.
+- **Tooltips.** Hovering a nucleotide shows its position, base, structural
+  element, arm, mature position and seed membership, its partner and pair type,
+  nearby cut sites and variants.
+- **Selection.** Clicking a nucleotide selects its element (stem helix or loop)
+  and opens a card with positions, sequence, GC content, pair composition,
+  closing pairs and seed content.
+- **Highlight box.** Accepts positions and ranges such as `10-16, 42`.
+- **Export menu.** SVG or PNG at 3×.
+- **Side panel.** Thermodynamics (MFE, MFE/nt, shuffle z-score), composition
+  (length, GC, paired fraction) and a structure summary whose colour dots match
+  the drawing.
+
+### Prepared for WT vs MT
+
+- `StructureRecord.classify_position(k)` reports, for any position:
+  - structural element
+  - arm
+  - seed membership
+  - mature position
+  - partner
+  - flank
+  - cut sites within 2 nt
+
+  It answers "is this variant in a stem, loop, bulge, seed or processing
+  site?".
+- `StructureRecord.segments()` lists the stem helices and loops.
+- In `render_svg`:
+  - `pair_styles` restyles existing pairs, for example as lost.
+  - `extra_pairs` draws pairs absent from the record, for example as gained.
+  - `Annotation(kind="variant" | "delta_unpaired")` marks SNVs and ΔP(unpaired).
+- `pair_diff()` computes the gained, lost and kept pairs.
+  `render_comparison_svg()` is still a stub.
+
 ## Database tables (migration `20261031_structure_layouts`)
 
 Only new tables are added. `structure` and every other existing table are not

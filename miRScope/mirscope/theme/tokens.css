@@ -255,37 +255,41 @@
   --motif-not-detected: var(--color-text-muted);
 
   /* --------------------------------------------------------------------
-     RNA STRUCTURE REGIONS / NUCLEOTIDES / BASE PAIRS
-     ⚠ PLACEHOLDER BLOCK — none of this exists in the approved Design
-     System. The values below are carried over from structure_renderer.py,
-     a prototype that is NOT imported anywhere from app.py today (fully
-     orphaned code), because it is the only precedent in the repo for
-     these exact concepts. They are NOT confirmed:
-       - "seed" (#EF4444) is IDENTICAL to --color-error. Reusing critical-
-         red for a neutral anatomical label (not a severity signal) creates
-         a real semantic collision and needs a different hue before use.
-       - "loop" (#10B981) collides the same way with --color-success.
-       - "mature miRNA" vs "precursor" have no color anywhere in the repo;
-         the values here are the least-committal placeholder available
-         (ink / border-gray), not a design decision.
-     Treat every token in this block as open until the Design System
-     defines it explicitly. See docs/design-tokens.md.
+     RNA STRUCTURE (structure viewer) — LIVE
+     Rendered by mirscope/structure/render_svg.py, whose STRUCT_PALETTE mirrors
+     these values exactly (tests/test_render_svg.py fails if they drift).
+     Every value is a primitive above, or a tint of one mixed with white;
+     the scientific hues follow the brand board (assets/download.png:
+     Stem #3B82F6, Loop #A78BFA, Seed #F59E0B, Variant #EF4444).
+     Replaces the earlier PLACEHOLDER block, whose seed/loop colours
+     collided with --color-error/--color-success.
+     Encoding: fill = structural element (stem, loops, bulge, ends);
+     translucent ribbon = mature arm (5p/3p); amber fill = seed;
+     pair lines differ by colour AND stroke (G–C thick, A–U medium,
+     G·U dotted).
      -------------------------------------------------------------------- */
-  --region-seed:         #EF4444; /* PLACEHOLDER — collides with --color-error, see note above */
-  --region-stem:         #3B82F6; /* PLACEHOLDER */
-  --region-loop:         #10B981; /* PLACEHOLDER — collides with --color-success, see note above */
-  --region-unpaired:     #F3F4F6; /* PLACEHOLDER */
-  --region-mature-mirna: var(--color-text-primary); /* PLACEHOLDER — no value exists anywhere */
-  --region-precursor:    var(--color-border);       /* PLACEHOLDER — no value exists anywhere */
-
-  --nt-a: #FF6B6B; /* PLACEHOLDER (structure_renderer.py, orphaned) */
-  --nt-u: #4ECDC4; /* PLACEHOLDER */
-  --nt-g: #FFD93D; /* PLACEHOLDER */
-  --nt-c: #6BCB77; /* PLACEHOLDER */
-  --nt-n: #95A5A6; /* PLACEHOLDER */
-
-  --pair-gc:    #1E3A8A; /* PLACEHOLDER (structure_renderer.py, orphaned) */
-  --pair-au:    #7C3AED; /* PLACEHOLDER */
-  --pair-gu:    #F59E0B; /* PLACEHOLDER — collides with --color-warning, see note above */
-  --pair-other: #9CA3AF; /* PLACEHOLDER */
+  --blue-500:   #3b82f6; /* brand board 'Stem' */
+  --violet-400: #a78bfa; /* brand board 'Loop' */
+  --struct-stem: #ebf2fe; /* blue-500 (brand 'Stem') at 10 % */
+  --struct-terminal-loop: #cfbffc; /* violet-400 (brand 'Loop') at 55 % */
+  --struct-internal-loop: #e5dcfe; /* violet-400 at 30 % */
+  --struct-bulge: #b7dfe7; /* brand-cyan at 40 % */
+  --struct-multiloop: #d2cce9; /* brand-indigo at 25 % */
+  --struct-unpaired: #f8fafc; /* gray-100 (drawn with a dashed outline) */
+  --struct-arm-5p: #159a9c; /* brand-teal (ribbon at 17 % opacity) */
+  --struct-arm-3p: #4b35a8; /* brand-indigo (ribbon at 15 % opacity) */
+  --struct-seed: #f59e0b; /* amber-500 (brand 'Seed region') */
+  --struct-variant: #ef4444; /* red-500 = --color-variant */
+  --struct-nt-stroke: #64748b; /* gray-500 */
+  --struct-backbone: #94a3b8; /* slate-400 */
+  --struct-pair-gc: #0b1f3a; /* brand-navy, thick solid */
+  --struct-pair-au: #3b82f6; /* blue-500, medium solid */
+  --struct-pair-gu: #8b5cf6; /* violet-500, dotted (wobble) */
+  --struct-pair-other: #9ca3af; /* gray, dashed (non-canonical) */
+  --struct-drosha: #4b35a8; /* brand-indigo */
+  --struct-dicer: #c2519e; /* viz-magenta-dark */
+  --struct-nt-a: #afe3d0; /* viz-teal at 35 % */
+  --struct-nt-c: #bfd6f3; /* viz-blue at 30 % */
+  --struct-nt-g: #fde29c; /* gold-400 at 45 % */
+  --struct-nt-u: #f7d1df; /* viz-magenta at 35 % */
 }
