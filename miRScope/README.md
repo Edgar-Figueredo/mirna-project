@@ -33,6 +33,8 @@ miRScope/
 │   ├── components.py           UI components, CSS injection, Plotly figures
 │   ├── data.py                 cached read-only queries on ../data/mirscope.db + selected-miRNA state
 │   ├── landing.py              full-screen landing (no sidebar) with the real hsa-mir-122 structure
+│   ├── expression.py           DASHR expression: aggregation, comparisons, clustering, export (no UI)
+│   ├── expression_charts.py    Altair charts for the Expression page
 │   ├── mock_data.py            demo data used by app.py
 │   ├── services/
 │   │   └── structural_analysis.py   matrix subtraction, accessibility, motif annotation
@@ -46,6 +48,7 @@ miRScope/
 ├── assets/                     logo and reference images
 ├── docs/design-tokens.md       design-system reference
 ├── docs/structure-visualization.md   structure layouts: what changes, regenerate, limits
+├── docs/expression.md          Expression module: data semantics, views, methods, downloads
 ├── .streamlit/config.toml      native Streamlit theme (mirrors tokens.css)
 ├── pytest.ini
 └── requirements.txt

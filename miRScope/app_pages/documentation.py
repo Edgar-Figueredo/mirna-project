@@ -17,7 +17,7 @@ section button. The choice is kept while you move between sections.
 | Browse miRNAs | Searchable table of all precursors with tier and chromosome filters |
 | Annotation | Locus coordinates, mature arms, seeds and family |
 | Structure | Interactive RNAfold 2D structure, coloured by nucleotide, region or pair type |
-| Expression | DASHR peak RPM per tissue for each mature arm |
+| Expression | DASHR 2.0 tissue expression: profile, heatmap, 5p vs 3p, relative expression, distribution, miRNA and tissue comparison, clustering, downloads with metadata (see docs/expression.md) |
 | Targets | miRDB / TargetScan targets with CLIP support and pathways |
 | Variants | Curated disease variants with ΔΔG and impact class |
 | Comparative analysis | Several precursors side by side, plus the WT-vs-variant demo |
