@@ -18,7 +18,7 @@ section button. The choice is kept while you move between sections.
 | Annotation | Locus coordinates, mature arms, seeds and family |
 | Structure | Interactive RNAfold 2D structure, coloured by nucleotide, region or pair type |
 | Expression | DASHR 2.0 tissue expression: profile, heatmap, 5p vs 3p, relative expression, distribution, miRNA and tissue comparison, clustering, downloads with metadata (see docs/expression.md) |
-| Targets | miRDB / TargetScan targets with CLIP support and pathways |
+| Targets | Complete TargetScan + miRDB predictions: overview, source comparison (UpSet), convergence, enrichment, pathways, network, prioritization, evidence levels, seed-variant preparation, export (see docs/targets.md) |
 | Variants | Curated disease variants with ΔΔG and impact class |
 | Comparative analysis | Several precursors side by side, plus the WT-vs-variant demo |
 | Downloads | The SQLite database, each of its tables, and per-miRNA subsets |
