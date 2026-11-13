@@ -5,17 +5,14 @@ import streamlit as st
 
 from mirscope import data
 from mirscope.components import render_biogenesis_flow
-from mirscope.hero import render_hero
 from mirscope.structure.structure_components import render_structure_view
 
-render_hero(data.selected())
+st.title("Dashboard")
 
 if data.missing_files():
     st.stop()
 
 pre, arm, expr, var = data.precursors(), data.arms(), data.expression(), data.variants()
-
-st.subheader("Dashboard")
 
 with st.container(horizontal=True):
     st.metric("Precursors with structure", f"{len(pre):,}", border=True)

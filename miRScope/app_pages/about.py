@@ -2,10 +2,10 @@
 
 import streamlit as st
 
-st.title("About miRScope")
+st.title("About miRNAScope")
 st.markdown(
     """
-miRScope is the web front end of an MSc project on human miRNA loci. It brings together
+miRNAScope is the web front end of an MSc project on human miRNA loci. It brings together
 annotation, RNA secondary structure, tissue expression, predicted targets and disease
 variants for each precursor.
 

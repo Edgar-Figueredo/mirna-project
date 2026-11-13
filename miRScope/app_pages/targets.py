@@ -6,7 +6,7 @@ from mirscope import data
 
 name = data.selected()
 st.title(f"Targets: {name}")
-st.caption("Target pairs from the miRScope database (miRDB v6, TargetScan MANE). CLIP, context++ and pathways come from the functional target table.")
+st.caption("Target pairs from the miRNAScope database (miRDB v6, TargetScan MANE). CLIP, context++ and pathways come from the functional target table.")
 
 t = data.targets_for(name)
 if t.empty:

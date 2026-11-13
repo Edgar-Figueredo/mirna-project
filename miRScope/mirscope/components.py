@@ -315,6 +315,16 @@ def inject_styles() -> None:
             border-radius: 10px;
             font-weight: 700;
         }
+        .st-key-back_to_landing button {
+            background: transparent !important;
+            border: 1px solid rgba(148,163,184,0.35) !important;
+            color: #cbd5e1 !important;
+            font-weight: 600;
+        }
+        .st-key-back_to_landing button:hover {
+            border-color: #14b8a6 !important;
+            color: #ffffff !important;
+        }
         .stButton button:hover {
             filter: brightness(1.05);
         }
@@ -334,7 +344,7 @@ def render_sidebar_brand() -> None:
         """
         <div class="sidebar-brand">
             <span class="brand-mark">◌</span>
-            <span>miR<span style="color:#1ec7b1;">Scope</span></span>
+            <span>miRNA<span style="color:#1ec7b1;">Scope</span></span>
         </div>
         """,
         unsafe_allow_html=True,

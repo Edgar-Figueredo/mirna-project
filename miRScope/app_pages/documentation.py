@@ -12,6 +12,7 @@ section button. The choice is kept while you move between sections.
 ### Sections
 | Section | Shows |
 |---|---|
+| Landing | Full-screen introduction. **Explore miRNAScope** enters the platform; **Back to introduction** in the sidebar returns |
 | Dashboard | Catalogue totals and a snapshot of the selected precursor |
 | Browse miRNAs | Searchable table of all precursors with tier and chromosome filters |
 | Annotation | Locus coordinates, mature arms, seeds and family |

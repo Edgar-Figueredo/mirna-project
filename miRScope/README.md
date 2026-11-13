@@ -26,12 +26,13 @@ Fresh environment: `python3.13 -m venv .venv && .venv/bin/pip install -r require
 
 ```
 miRScope/
-├── app.py                      entry point: page config, st.navigation, sidebar miRNA selector
-├── app_pages/                  one script per section (dashboard, browse, annotation, structure,
+├── app.py                      entry point: landing/platform navigation, sidebar miRNA selector
+├── app_pages/                  landing + one script per section (dashboard, browse, annotation, structure,
 │                               expression, targets, variants, comparative, downloads, about, docs)
 ├── mirscope/                   application package
 │   ├── components.py           UI components, CSS injection, Plotly figures
 │   ├── data.py                 cached read-only queries on ../data/mirscope.db + selected-miRNA state
+│   ├── landing.py              full-screen landing (no sidebar) with the real hsa-mir-122 structure
 │   ├── mock_data.py            demo data used by app.py
 │   ├── services/
 │   │   └── structural_analysis.py   matrix subtraction, accessibility, motif annotation
