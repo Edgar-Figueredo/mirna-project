@@ -117,6 +117,9 @@ if %ERRORLEVEL% neq 0 (
     pause
     exit /b 1
 )
+echo       Note: bedtools, R-scape and MAFFT are not installable via pip and are required
+echo       for parts of the annotation/conservation layers. Install them separately, or use
+echo       a conda environment from env\mirscope_conda.yml instead of this script.
 
 :: ── Done ─────────────────────────────────────────────────────
 echo.

@@ -8,6 +8,9 @@ data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 
+# real single-patient VCFs (identifiable genetic data) — never commit
+VCF/
+
 # =========================
 # ENV
 # =========================

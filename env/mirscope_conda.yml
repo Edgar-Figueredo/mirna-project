@@ -1,0 +1,27 @@
+# miRScope analysis environment (conda; one per machine, OUTSIDE the synced project folder).
+# Create:  conda env create -f env/mirscope_conda.yml
+# Update:  conda env update -n mirscope -f env/mirscope_conda.yml --prune
+# ViennaRNA is installed from PyPI at the exact version used so far (2.7.2) so that
+# folds are identical to the earlier runs; pyBigWig comes from bioconda (linked to
+# conda's libcurl: no DYLD_LIBRARY_PATH needed).
+name: mirscope
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - numpy
+  - pandas
+  - scipy
+  - openpyxl
+  - matplotlib
+  - matplotlib-venn
+  - plotly
+  - pybigwig
+  - pysam  # optional: only used for indexed (.tbi/.csi) VCF reading, scripts fall back without it
+  - rscape
+  - mafft
+  - pytest
+  - pip
+  - pip:
+      - ViennaRNA==2.7.2
