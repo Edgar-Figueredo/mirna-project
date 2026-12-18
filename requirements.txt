@@ -1,0 +1,35 @@
+# miRScope pipeline — Python dependencies for scripts/.
+#
+# This file was added 2026-12-14 (Phase I audit housekeeping) because setup.sh/.bat/.ps1
+# previously pointed at a near-empty env/requirements.txt (matplotlib + matplotlib-venn only) or
+# at a root requirements.txt that did not exist, so a fresh checkout could not run most of the
+# pipeline. This list reflects what scripts/ actually imports, per COMANDOS.md and direct
+# source review (see audit/SOFTWARE_DEPENDENCIES.md).
+#
+# ViennaRNA is pinned to the exact version every fold in the project's results was computed
+# with (see env/mirscope_conda.yml) — do not bump this without re-validating existing outputs.
+#
+# NOT covered here (not pip-installable): bedtools, R-scape, MAFFT. These are required for
+# parts of the annotation and conservation/covariation layers and must come from a system
+# package manager or conda/bioconda — see env/mirscope_conda.yml for the complete environment,
+# including those external tools, and prefer it over this file when conda is available.
+
+numpy
+pandas
+scipy
+matplotlib
+matplotlib-venn
+seaborn
+statsmodels
+openpyxl
+plotly
+requests
+pytest
+pyfaidx
+pyBigWig
+ViennaRNA==2.7.2
+
+# Optional, not required for correctness: scripts/prepare_vcf_variants.py falls back to a plain
+# sequential scan without it. Needed only to use indexed (.tbi/.csi) random-access reading of a
+# bgzipped VCF — added 2026-12-14.
+pysam

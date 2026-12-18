@@ -1,0 +1,65 @@
+# miRScope — native Streamlit theme.
+#
+# This mirrors the primitive values in mirscope/theme/tokens.css so that
+# Streamlit's OWN built-in widgets (st.button, st.selectbox, st.metric,
+# st.success/warning/error, native chart color cycling...) match the design
+# system too, not just the custom-CSS components in components.py.
+#
+# TOML cannot reference CSS custom properties, so these hex values are
+# necessarily duplicated from tokens.css. If a token's value changes there,
+# update the matching line here — search this repo for the hex value to
+# find both spots. Everything below is LIVE or PROPOSED per the Design
+# System; nothing here is invented (see inline notes for the few
+# placeholders, matching mirscope/theme/tokens.css exactly).
+#
+# Dark mode: not defined. [theme.dark] is intentionally omitted — the
+# Design System does not specify dark values for the product itself (only
+# for its own documentation page). Add [theme.dark] here once it does.
+
+[theme]
+base = "light"
+
+primaryColor = "#14b8a6"            # --color-primary / teal-500
+backgroundColor = "#edf3f7"         # --color-background / gray-50, the app canvas
+secondaryBackgroundColor = "#ffffff" # --color-surface / white — widgets sit on card surfaces, not the canvas
+textColor = "#0f172a"               # --color-text-primary / gray-900
+borderColor = "#dfe7ee"             # --color-border / gray-200
+linkColor = "#0f766e"               # --teal-700, the AA-safe teal for text-sized use
+
+font = "Inter"                      # --font-sans
+baseFontSize = 16
+baseRadius = "0.875rem"             # 14px, --radius-lg — the most common card/tile radius
+buttonRadius = "0.625rem"           # 10px, --radius-sm — matches the .hero-cta / .stButton radius
+
+# Status palette — matches --color-success/--color-warning/--color-error
+# (the *-500 step; Streamlit derives each *BackgroundColor automatically).
+greenColor = "#10b981"
+greenTextColor = "#047857"
+orangeColor = "#f59e0b"
+orangeTextColor = "#b45309"
+redColor = "#ef4444"
+redTextColor = "#b91c1c"
+
+# Native categorical chart color cycling (Plotly/Altair/Vega-Lite charts
+# drawn via Streamlit's own chart elements) — the validated 3-slot
+# categorical set from the Design System. Streamlit repeats colors
+# cyclically past the end of this list; per the Design System, a 4th
+# identity category should fold into "Other" or move to small multiples
+# rather than rely on that cycling.
+chartCategoricalColors = ["#1baf7a", "#2a78d6", "#e87ba4"]
+
+# chartSequentialColors / chartDivergingColors are intentionally NOT set:
+# Streamlit requires exactly ten valid colors for each or it silently falls
+# back to its own defaults. The Design System only defines 6 sequential
+# steps (--sequential-1..6) and a 5-stop diverging scale (--color-ddg-*) —
+# stretching either to exactly ten would mean inventing stops that were
+# never approved. Left as an open item; see docs/design-tokens.md.
+
+[theme.sidebar]
+# Matches the sidebar's existing hard override in components.py
+# ([data-testid="stSidebar"] { background: var(--sidebar); } ... !important),
+# so native widgets placed in st.sidebar match it without fighting !important.
+backgroundColor = "#0f172a"          # --sidebar-background / gray-900
+secondaryBackgroundColor = "#111827" # --sidebar-background-strong / gray-800
+textColor = "#dfe7ee"                # --sidebar-text / gray-200
+primaryColor = "#14b8a6"             # --color-primary

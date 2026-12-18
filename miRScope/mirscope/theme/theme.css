@@ -1,0 +1,135 @@
+/* ==========================================================================
+   miRSCOPE — THEME (component-level tokens)
+   ==========================================================================
+   Layer 2 of DESIGN SYSTEM -> DESIGN TOKENS -> THEME -> COMPONENTS -> PAGES.
+
+   This file maps each component named in the Design System to the semantic
+   tokens defined in tokens.css. It defines TOKENS ONLY (custom properties) —
+   no component selectors (.card, .metric-card, ...) are declared here, so
+   loading this file cannot collide with or override anything already in
+   components.py. Wiring components.py's actual selectors to these variables
+   is COMPONENTS-phase work and is out of scope for this file.
+
+   Every value below is either `var(--...)` (points at tokens.css — no raw
+   hex duplicated here) or a literal explicitly called out as a one-off in
+   a comment, matching what already ships today. See docs/design-tokens.md.
+   ========================================================================== */
+
+:root {
+
+  /* Buttons — LIVE (.hero-cta / .stButton, components.py:164,384) */
+  --button-primary-background: linear-gradient(135deg, var(--color-text-primary), #1d4ed8); /* #1d4ed8 is a single-use literal, only ever appears in this gradient */
+  --button-primary-text:   var(--color-surface);
+  --button-primary-radius: var(--radius-sm);
+  --button-primary-hover-filter: brightness(1.05); /* the only hover effect defined anywhere in the app today */
+  --button-secondary-background: transparent; /* PLACEHOLDER — no secondary button exists yet */
+  --button-secondary-border:     var(--color-border); /* PLACEHOLDER */
+  --button-secondary-text:       var(--color-text-primary); /* PLACEHOLDER */
+  --button-disabled-opacity: var(--opacity-disabled); /* PLACEHOLDER */
+
+  /* Cards — LIVE (.card, components.py:218) */
+  --card-background:   var(--color-surface);
+  --card-border-color: var(--color-border);
+  --card-border-width: var(--border-width);
+  --card-radius:       var(--radius-card);
+  --card-shadow:       var(--shadow-card);
+  --card-padding:      var(--space-4);
+  --card-title-size:   var(--text-h3-size);
+  --card-title-weight: var(--text-h3-weight);
+
+  /* Metric cards — LIVE (.metric-card, components.py:236) */
+  --metric-card-background:    var(--color-surface);
+  --metric-card-border-color:  var(--color-border);
+  --metric-card-radius:        var(--radius-lg);
+  --metric-card-shadow:        var(--shadow-md);
+  --metric-card-padding:       var(--space-3);
+  --metric-card-label-color:   var(--color-text-muted);
+  --metric-card-label-size:    var(--text-label-size);
+  --metric-card-value-color:   var(--color-text-primary);
+  --metric-card-value-size:    2rem;      /* LIVE — larger than any --text-* role, unique to this component */
+  --metric-card-value-weight:  800;
+  --metric-card-value-tracking: -0.06em;
+  --metric-card-delta-color:   var(--color-text-muted);
+  --metric-card-delta-size:    var(--text-caption-size);
+
+  /* Inputs — PARTIAL. Only the custom search field (components.py:435) is
+     styled today; real Streamlit widgets (st.text_input, st.selectbox...)
+     are left at Streamlit defaults. These tokens describe the custom
+     search field only. */
+  --input-background:    rgba(255, 255, 255, 0.8); /* LIVE — .search-wrap */
+  --input-border-color:  var(--color-border);
+  --input-radius:        var(--radius-md);
+  --input-height:        46px; /* LIVE */
+  --input-text-color:    var(--color-text-primary);
+  --input-focus-border:  var(--color-focus); /* PLACEHOLDER — no focus state exists on this field today */
+
+  /* Selects / Dropdowns — PLACEHOLDER. No custom select/dropdown exists
+     anywhere in the codebase; reusing card tokens as the nearest sane
+     default until one is designed. */
+  --select-background: var(--card-background);
+  --select-border:      var(--card-border-color);
+  --select-radius:      var(--radius-md);
+  --dropdown-background: var(--card-background);
+  --dropdown-border:      var(--card-border-color);
+  --dropdown-shadow:      var(--shadow-md);
+  --dropdown-radius:      var(--radius-md);
+
+  /* Tabs — LIVE (.stTabs, components.py:371) */
+  --tab-gap:                 var(--space-4);
+  --tab-border-color:        var(--color-border);
+  --tab-text-color:          var(--color-text-muted);
+  --tab-text-weight:         700;
+  --tab-active-text-color:   var(--color-text-primary);
+  --tab-active-underline:    var(--color-primary); /* was the literal #22c5b8 — now the canonical teal */
+  --tab-active-underline-width: 2px;
+
+  /* Badges / status pills — LIVE (.tier-badge, components.py:330) */
+  --badge-radius:        var(--radius-pill);
+  --badge-padding:        4px 10px; /* LIVE */
+  --badge-font-size:      var(--text-label-size);
+  --badge-font-weight:    700;
+  --badge-success-bg:    rgba(16, 185, 129, 0.12); /* LIVE */
+  --badge-success-text:  var(--color-success);
+  --badge-warning-bg:    rgba(245, 158, 11, 0.12); /* LIVE */
+  --badge-warning-text:  var(--color-warning);
+  --badge-error-bg:      rgba(239, 68, 68, 0.12);  /* LIVE */
+  --badge-error-text:    var(--color-error);
+
+  /* Navigation / Sidebar — LIVE (render_sidebar, components.py:405) */
+  --sidebar-background:        var(--color-text-primary); /* #0f172a, the inverse surface */
+  --sidebar-background-strong: var(--gray-800);            /* declared, not yet wired to any rule */
+  --sidebar-text:               var(--gray-200);
+  --nav-item-radius:            var(--radius-sm);
+  --nav-item-padding:           9px 10px; /* LIVE */
+  --nav-item-active-background: rgba(30, 199, 177, 0.12); /* LIVE */
+  --nav-item-active-border:     rgba(30, 199, 177, 0.30); /* LIVE */
+  --nav-item-text-opacity:      0.9;  /* LIVE — default state */
+  --nav-item-active-opacity:    1;    /* LIVE */
+
+  /* Header / top bar — LIVE (render_topbar, components.py:435) */
+  --header-search-background: var(--input-background);
+  --header-search-radius:     var(--radius-md);
+  --header-search-height:     var(--input-height);
+  --header-pill-background:   var(--color-surface);
+  --header-pill-border:       var(--color-border);
+  --header-pill-radius:       var(--radius-pill);
+  --header-pill-shadow:       var(--shadow-sm);
+
+  /* Tables — LIVE (.mini-table, components.py:314; row tint _tier_style, :599) */
+  --table-header-text:   var(--color-text-muted);
+  --table-header-size:   var(--text-label-size);
+  --table-border-color:  var(--color-border);
+  --table-cell-padding:  10px 12px; /* LIVE */
+  --table-row-hover-background: var(--color-surface-elevated); /* PLACEHOLDER — no hover state defined today */
+
+  /* Tooltips — PLACEHOLDER. No tooltip component exists anywhere. */
+  --tooltip-background: var(--color-text-primary);
+  --tooltip-text:        var(--color-surface);
+  --tooltip-radius:      var(--radius-sm);
+
+  /* Modals — PLACEHOLDER. No modal/dialog exists anywhere. */
+  --modal-background: var(--card-background);
+  --modal-radius:      var(--radius-xl);
+  --modal-shadow:      var(--shadow-modal);
+  --modal-padding:     var(--space-6);
+}

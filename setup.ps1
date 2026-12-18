@@ -130,6 +130,9 @@ if ($LASTEXITCODE -ne 0) {
     Read-Host "Press Enter to exit"
     exit 1
 }
+Write-Host "      Note: bedtools, R-scape and MAFFT are not installable via pip and are required"
+Write-Host "      for parts of the annotation/conservation layers. Install them separately, or"
+Write-Host "      use a conda environment from env\mirscope_conda.yml instead of this script."
 
 # ── Done ──────────────────────────────────────────────────────
 Write-Host ""
