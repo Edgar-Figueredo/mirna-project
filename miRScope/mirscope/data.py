@@ -131,7 +131,7 @@ def variants() -> pd.DataFrame:
         SELECT v.hgmd_id AS mut_id, l.gencode_name AS gene, l.mirbase_name,
                v.chrom, v.pos, v.ref, v.alt, v.var_type, v.region,
                (v.region = 'seed') AS in_seed, v.pos_relative,
-               v.wt_dg, v.mut_dg, v.ddg AS delta_delta_G, v.impact_class,
+               v.wt_dg, v.mut_dg, v.ddg AS delta_delta_G, v.ddg_percentile,
                v.disease, v.clinvar, v.pmid AS pmid1, v.source
         FROM variant v LEFT JOIN mirna_locus l USING (mi_id)
         """

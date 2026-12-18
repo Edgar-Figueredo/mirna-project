@@ -62,13 +62,26 @@ Edgar's explicit approval.** Step 0 is now complete.
 
 ## Step 1 — Close the one live scientific-policy violation before building on top of it
 
-`analyze_variant_regions.py`'s binary `DDG_STABILIZING`/`DDG_DESTABILIZING` → `impact_class`
-(SCIENTIFIC_METHODOLOGY_AUDIT.md §7) should be fixed — replace the categorical label with a
-continuous, saturation-null-referenced report, matching `run_variant_pairs.py`'s existing design
-— **before** the Engine wraps this script or the Desktop app's Variants page is rebuilt on top of
-it. This is a bounded, well-scoped fix (the correct pattern already exists elsewhere in the same
-codebase) and doesn't require Peng's input, only Edgar's sign-off on the specific replacement
-metric.
+✅ **Done (2026-12-18), Edgar's explicit go-ahead ("Sí, Step 1").** `analyze_variant_regions.py`'s
+binary `DDG_STABILIZING`/`DDG_DESTABILIZING` → `impact_class` (SCIENTIFIC_METHODOLOGY_AUDIT.md §7)
+is fixed: the categorical label is replaced by `pct_delta_mfe`, a continuous, per-locus
+saturation-null percentile — every possible single-base substitution in the same precursor is
+folded once (cached per locus) and the observed ddG is reported as its empirical percentile of
+|ddG| against that null (1.0 = larger than every other possible SNV at that locus), the same
+no-threshold style `run_variant_pairs.py`/`mirscope_structure.py` already use elsewhere. `wt_dg`,
+`mut_dg` and `delta_delta_G` themselves are unchanged (still plain RNAfold MFE, WT vs MUT).
+Propagated through the whole chain so nothing is left reading a column that no longer exists:
+`scripts/schema.sql` (`impact_class` → `ddg_percentile`), `scripts/build_database.py` STEP 10,
+`miRScope/mirscope/data.py`'s `variants()` query, and `miRScope/app_pages/variants.py` (table
+column + a reframed summary metric, "ddG >= 95th pct", explicitly described as a per-locus rank,
+not a pathogenicity call). `DDG_STABILIZING`/`DDG_DESTABILIZING`/`IMPACT_ORDER`/`IMPACT_PALETTE`
+removed; the two figures that used them (`fig_variant_impact.png`, `fig_impact_by_region.png`)
+now plot the continuous percentile instead of a fixed band / categorical stacked bars. Verified:
+`ast.parse` on every edited `.py` file, and a standalone test (same RNA.fold-based null + `ms.
+empirical_percentile` logic, synthetic 29-nt sequence) matching a manual percentile calculation
+exactly. Not yet re-run end-to-end against the real HGMD workbook in this session (pyfaidx is not
+installed in either local venv); the next real `analyze_variant_regions.py --force` run should be
+checked once that dependency is available.
 
 ## Step 2 — Engine: stage graph and config layer (Phase II core)
 

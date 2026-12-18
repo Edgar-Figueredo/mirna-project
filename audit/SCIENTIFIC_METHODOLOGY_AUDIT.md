@@ -203,6 +203,16 @@ null" requirement.
 
 ## 7. Confirmed violation of the project's own "no binary thresholds" rule
 
+✅ **Fixed 2026-12-18** (IMPLEMENTATION_ROADMAP.md Step 1, Edgar's explicit go-ahead). The
+recommendation below was implemented as the "replace, don't just drop" option:
+`analyze_variant_regions.py` now ranks each SNV's |ddG| against a per-locus saturation null
+(every possible substitution at that precursor) via `mirscope_structure.empirical_percentile`,
+reported as a new continuous column `pct_delta_mfe` (0–1, no cutoff). `DDG_STABILIZING`/
+`DDG_DESTABILIZING`/`impact_class`/`IMPACT_ORDER`/`IMPACT_PALETTE` are all removed from the
+script, and the DB column, `build_database.py`, `data.py` and `variants.py` were updated to match
+(`impact_class` → `ddg_percentile`) so nothing downstream is left reading a column that no longer
+exists. The findings below are kept as the historical record of what was wrong and why.
+
 `scripts/analyze_variant_regions.py` (lines ~161–162 and ~906–908, per direct code read)
 hardcodes:
 

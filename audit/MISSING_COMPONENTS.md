@@ -100,10 +100,10 @@ Essentially **not implemented**. Specifically missing, versus the brief's explic
   rather than left in `scripts/` unflagged.
 - `fig_validated_donut.py` bakes a `[18, 4]` validated-miRNA split directly into source code with
   no traceable input file — not reproducible from data as written.
-- One confirmed, live violation of the project's own "no binary thresholds" rule
-  (`analyze_variant_regions.py`'s `DDG_STABILIZING`/`DDG_DESTABILIZING` → categorical
-  `impact_class`, which also reaches the Streamlit app's Variants page) — see
-  SCIENTIFIC_METHODOLOGY_AUDIT.md §7 for the full analysis and recommendation.
+- ✅ Fixed 2026-12-18: `analyze_variant_regions.py`'s `DDG_STABILIZING`/`DDG_DESTABILIZING` →
+  categorical `impact_class` (which also reached the Streamlit app's Variants page) is replaced
+  by a continuous per-locus saturation-null percentile (`pct_delta_mfe` / DB `ddg_percentile`) —
+  see SCIENTIFIC_METHODOLOGY_AUDIT.md §7 and IMPLEMENTATION_ROADMAP.md Step 1.
 - One dormant methodological hazard: the web app's demo-only `annotate_motifs()` implements
   exactly the unanchored/binary motif logic the project's own foundational proposal document
   says to avoid — currently harmless (mock data only) but a trap for whoever wires it to real
